@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.1 — 2026-12-01
+
+**Release notes that cannot stall a card.**
+
+- A release note full of `<` and no `>` no longer slows the repository card's excerpt: tags are removed in linear time, where 100,000 of them took 15 seconds. The licence family is read the same way. Both were CodeQL `js/polynomial-redos` findings.
+- Every card is drawn exactly as it was.
+
 ## 0.9.0 — 2026-11-27
 
 **glancecard on npm, as a CLI and as a library.**
