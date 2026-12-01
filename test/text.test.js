@@ -41,6 +41,14 @@ test("wrap breaks at words, keeps to the line count and clips the last line", ()
   assert.deepEqual(wrap("one two", 300, 15, 700, 2), ["one two"]);
 });
 
+test("excerpt strips tags in linear time, however many \"<\" a note carries", () => {
+  // CodeQL js/polynomial-redos: with /<[^>]+>/ a line of 40 000 "<" took over two seconds.
+  const start = performance.now();
+  excerpt("<".repeat(100000));
+  assert.ok(performance.now() - start < 500, "excerpt took too long on a line of <");
+  assert.equal(excerpt("<b>Faster</b> <br/>startup"), "Faster startup");
+});
+
 test("excerpt takes the first prose line of a release note, Markdown removed", () => {
   assert.equal(excerpt("## What's new\n\n**It opens fast.** See [the docs](https://x.y)."), "It opens fast. See the docs.");
   assert.equal(excerpt("- `--scan` runs everywhere"), "--scan runs everywhere");

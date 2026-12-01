@@ -104,7 +104,7 @@ export function renderRepo(m, { theme = THEMES.dark, sections = REPO_SECTIONS, i
   // The licence's family is the tile's figure, and its full SPDX id the line
   // under it: BSD-2-Clause is BSD, Apache-2.0 Apache, MIT stays MIT.
   const spdx = r.licenseInfo?.spdxId && r.licenseInfo.spdxId !== "NOASSERTION" ? r.licenseInfo.spdxId : null;
-  const license = spdx ? spdx.replace(/-\d.*$/, "") : "—";
+  const license = spdx ? spdx.split(/-\d/)[0] : "—";
   const tileItems = [
     { icon: "git-commit", color: A.indigo, value: compact(m.totalCommits), label: "Commits", sub: m.commits[0] ? `last ${ago(m.commits[0].day, m.today)}` : "none yet" },
     { icon: "people", color: A.teal, value: compact(m.contributorCount), label: "Contributors", sub: m.bots ? `incl. ${plural(m.bots, "bot")}` : "all-time" },
