@@ -93,7 +93,8 @@ export function wrap(s, max, size, weight, lines, mono = false) {
 export function excerpt(body) {
   for (const raw of String(body ?? "").split(/\r?\n/)) {
     const line = raw
-      .replace(/<[^>]+>/g, "")
+      // [^<>]: with [^>] a note of many "<" and no ">" took seconds (each "<" scanned to the end).
+      .replace(/<[^<>]+>/g, "")
       .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
       .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
       .replace(/[*_`~]+/g, "")
