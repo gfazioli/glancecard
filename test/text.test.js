@@ -47,6 +47,8 @@ test("excerpt strips tags in linear time, however many \"<\" a note carries", ()
   excerpt("<".repeat(100000));
   assert.ok(performance.now() - start < 500, "excerpt took too long on a line of <");
   assert.equal(excerpt("<b>Faster</b> <br/>startup"), "Faster startup");
+  // A lone "<" before a tag keeps the text between them: /<[^>]+>/ removed "< 20 and <code>" whole.
+  assert.equal(excerpt("Supports Node < 20 and <code>x</code> now"), "Supports Node < 20 and x now");
 });
 
 test("excerpt takes the first prose line of a release note, Markdown removed", () => {
