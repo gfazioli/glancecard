@@ -5,7 +5,8 @@
 **Release notes that cannot stall a card.**
 
 - A release note full of `<` and no `>` no longer slows the repository card's excerpt: tags are removed in linear time, where 100,000 of them took 15 seconds. The licence family is read the same way. Both were CodeQL `js/polynomial-redos` findings.
-- Every card is drawn exactly as it was.
+- A lone `<` before a tag no longer takes the text between them away with the tag: `Supports Node < 20 and <code>x</code>` read `Supports Node x` in the excerpt, and now reads `Supports Node < 20 and x`.
+- Every other card is drawn exactly as it was.
 
 ## 0.9.0 — 2026-11-27
 
