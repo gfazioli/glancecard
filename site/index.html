@@ -958,6 +958,265 @@
         }
       }
 
+      /* ---------- Raycast ----------
+         The extension's band, after the two ways to set the cards up and
+         before the reasons: a companion, so it sits in a panel of its own
+         like the support box, not in the page's flow of steps. Its light
+         is three static gradients and a hairline, painted once. The two
+         windows are Raycast's own, cut out of the Store screenshots at the
+         window's edge (1500 x 950 of 2000 x 1250), so the radius below is
+         the window's: 56 px of 1500 across, of 950 down. The stage holds
+         their place by its aspect ratio: 74% and 88% of its width, the
+         front one starting 56% down the back one. */
+      .rc {
+        position: relative;
+        padding: 56px 48px 44px;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background:
+          radial-gradient(560px 380px at 96% 0%, rgba(255, 99, 99, 0.12), transparent 70%),
+          radial-gradient(680px 460px at 74% 46%, rgba(112, 72, 232, 0.14), transparent 70%),
+          radial-gradient(420px 300px at 0% 100%, rgba(59, 91, 219, 0.1), transparent 70%),
+          var(--panel);
+      }
+      .rc::before {
+        content: "";
+        position: absolute;
+        top: -1px;
+        left: 14%;
+        right: 14%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 99, 99, 0.85) 34%, rgba(167, 139, 250, 0.85) 66%, transparent);
+        pointer-events: none;
+      }
+      .rc-top {
+        display: grid;
+        grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+        gap: 48px;
+        align-items: center;
+      }
+      .rc-lockup {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 22px;
+      }
+      .rc-lockup img,
+      .rc-app {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+      }
+      .rc-app {
+        display: grid;
+        place-items: center;
+        background: #1b1416;
+        box-shadow: inset 0 0 0 1px rgba(255, 99, 99, 0.35);
+        color: #ff6363;
+      }
+      .rc-app svg {
+        width: 22px;
+        height: 22px;
+      }
+      .rc-plus {
+        color: var(--muted);
+        font-size: 18px;
+        line-height: 1;
+      }
+      .rc-pitch h2 {
+        text-wrap: balance;
+      }
+      .rc-pitch .section-lead {
+        margin-bottom: 28px;
+      }
+      /* Raycast's red, with dark ink of its own hue: 6.4:1 at rest, 7.9:1
+         on hover, 5.1:1 pressed. */
+      .btn-raycast {
+        --btn-bg: #ff6363;
+        --btn-hover: #ff8585;
+        --btn-active: #f04848;
+        --btn-ink: #2b0606;
+      }
+      .rc-facts {
+        gap: 6px 14px;
+        color: var(--muted);
+      }
+      .rc-new {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+        margin: 14px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .rc-new a {
+        color: var(--text);
+        font-weight: 600;
+        text-decoration: underline;
+        text-decoration-color: rgba(255, 99, 99, 0.7);
+        text-underline-offset: 3px;
+      }
+      .rc-tag {
+        padding: 1px 9px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .rc-stage {
+        position: relative;
+        isolation: isolate;
+        margin: 0;
+        aspect-ratio: 100 / 82;
+      }
+      /* The light the windows stand in: static, behind them. */
+      .rc-stage::before {
+        content: "";
+        position: absolute;
+        inset: -12% -6%;
+        z-index: -1;
+        background:
+          radial-gradient(46% 46% at 30% 30%, rgba(112, 72, 232, 0.3), transparent 72%),
+          radial-gradient(44% 44% at 74% 72%, rgba(255, 99, 99, 0.2), transparent 72%);
+        pointer-events: none;
+      }
+      .rc-win {
+        position: absolute;
+        border-radius: 3.8% / 6%;
+      }
+      .rc-win-back {
+        top: 0;
+        left: 0;
+        width: 74%;
+        box-shadow:
+          0 24px 60px -24px rgba(0, 0, 0, 0.7),
+          0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
+      .rc-win-front {
+        right: 0;
+        bottom: 0;
+        width: 88%;
+        box-shadow:
+          0 36px 90px -24px rgba(0, 0, 0, 0.85),
+          0 10px 30px -12px rgba(0, 0, 0, 0.6),
+          0 0 0 1px rgba(255, 255, 255, 0.1);
+      }
+      .rc-feats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 28px;
+        margin: 48px 0 0;
+        padding: 32px 0 0;
+        border-top: 1px solid var(--line);
+        list-style: none;
+      }
+      .rc-ico {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        margin-bottom: 12px;
+        border-radius: 10px;
+        background: rgba(255, 99, 99, 0.12);
+        color: #ff8a8a;
+      }
+      .rc-ico svg {
+        width: 20px;
+        height: 20px;
+      }
+      .rc-feats h3 {
+        font-size: 17px;
+        margin: 0 0 6px;
+      }
+      .rc-feats p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      /* A key as Raycast's action bar draws one: a small cap, in the
+         chips' type. */
+      .rc-feats kbd {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+        color: var(--text);
+        font: 600 12px/1.3 ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+        white-space: nowrap;
+      }
+      /* A question as it is typed in Raycast AI. */
+      .rc-ask {
+        display: block;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(0, 0, 0, 0.35);
+        color: #cdd6e3;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .rc-ask b {
+        color: #ff8a8a;
+        font-weight: 600;
+      }
+      .rc-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      @media (max-width: 980px) {
+        .rc {
+          padding: 40px 32px 36px;
+        }
+        .rc-top {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 40px;
+        }
+        .rc-stage {
+          max-width: 680px;
+        }
+        .rc-feats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          margin-top: 40px;
+        }
+      }
+      /* A phone shows the grid alone, as wide as the panel lets it: the
+         setup window's lines would be 5 px tall. */
+      @media (max-width: 560px) {
+        .rc {
+          padding: 32px 20px 28px;
+        }
+        .rc .ctas .btn {
+          width: 100%;
+        }
+        .rc-stage {
+          aspect-ratio: 30 / 19;
+          margin-inline: -8px;
+        }
+        .rc-stage::before {
+          inset: -12% 0;
+        }
+        .rc-win-back {
+          display: none;
+        }
+        .rc-win-front {
+          width: 100%;
+        }
+        .rc-feats {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 24px;
+          margin-top: 36px;
+          padding-top: 28px;
+        }
+      }
+
       /* ---------- Why ---------- */
       .tiles {
         display: grid;
@@ -1393,6 +1652,35 @@
               transform: perspective(1200px) rotateX(16deg) scale(0.94);
             }
           }
+          /* The Raycast windows are dealt: closer together as the stage
+             comes in, apart by the time it is in the middle of the
+             window. One clock for both, the stage's own. */
+          .rc-stage {
+            view-timeline: --rc-stage;
+          }
+          .rc-win {
+            animation: linear both;
+            animation-timeline: --rc-stage;
+            animation-range: entry 0% cover 42%;
+          }
+          .rc-win-back {
+            animation-name: rc-deal-back;
+          }
+          .rc-win-front {
+            animation-name: rc-deal-front;
+          }
+          @keyframes rc-deal-back {
+            from {
+              translate: 10% 26%;
+              scale: 0.94;
+            }
+          }
+          @keyframes rc-deal-front {
+            from {
+              translate: -5% -12%;
+              scale: 0.94;
+            }
+          }
         }
       }
     </style>
@@ -1437,6 +1725,7 @@
           <a href="#cards">Cards</a>
           <a href="#looks">Try it</a>
           <a href="#how">How it works</a>
+          <a href="#raycast">Raycast</a>
           <a href="#faq">FAQ</a>
         </nav>
         <a class="nav-gh" href="https://github.com/gfazioli/glancecard">
@@ -1461,6 +1750,7 @@
               <li>MIT licensed</li>
               <li>Eighteen looks</li>
               <li>On the <a href="https://github.com/marketplace/actions/glancecard">GitHub Marketplace</a></li>
+              <li>Also in <a href="#raycast">Raycast</a></li>
             </ul>
           </div>
           <div class="stage">
@@ -1791,6 +2081,61 @@ Change nothing else, and add no tokens or secrets: the workflow uses the token G
         </div>
       </section>
 
+      <section id="raycast" aria-labelledby="raycast-title">
+        <div class="wrap">
+          <div class="rc">
+            <div class="rc-top">
+              <div class="rc-pitch" data-scope>
+                <p class="rc-lockup" aria-hidden="true" data-reveal="pop">
+                  <img src="favicon.svg" width="40" height="40" alt="glancecard" loading="lazy" decoding="async" />
+                  <span class="rc-plus">+</span>
+                  <span class="rc-app"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.004 15.492v2.504L0 11.992l1.258-1.249Zm2.504 2.504H6.004L12.008 24l1.253-1.253zm14.24-4.747L24 11.997 12.003 0 10.75 1.251 15.491 6h-2.865L9.317 2.692 8.065 3.944l2.06 2.06H8.691v9.31H18v-1.432l2.06 2.06 1.252-1.252-3.312-3.32V8.506ZM6.63 5.372 5.38 6.625l1.342 1.343 1.251-1.253Zm10.655 10.655-1.247 1.251 1.342 1.343 1.253-1.251zM3.944 8.059 2.692 9.31l3.312 3.314v-2.506zm9.936 9.937h-2.504l3.314 3.312 1.25-1.252z" /></svg></span>
+                </p>
+                <p class="kicker" data-reveal="rise">Also in Raycast</p>
+                <h2 id="raycast-title" data-reveal="rise">In Raycast, every look at once</h2>
+                <p class="section-lead" data-reveal="rise" style="--reveal-delay: 60ms">Glancecard for Raycast shows your profile, anyone's, or a public repository as a card, in every look side by side. It draws with the same code as the Action, so what you see in Raycast is what your README will show.</p>
+                <div class="ctas" data-reveal="rise" style="--reveal-delay: 120ms">
+                  <a class="btn btn-raycast" href="https://www.raycast.com/Undolog/glancecard"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.004 15.492v2.504L0 11.992l1.258-1.249Zm2.504 2.504H6.004L12.008 24l1.253-1.253zm14.24-4.747L24 11.997 12.003 0 10.75 1.251 15.491 6h-2.865L9.317 2.692 8.065 3.944l2.06 2.06H8.691v9.31H18v-1.432l2.06 2.06 1.252-1.252-3.312-3.32V8.506ZM6.63 5.372 5.38 6.625l1.342 1.343 1.251-1.253Zm10.655 10.655-1.247 1.251 1.342 1.343 1.253-1.251zM3.944 8.059 2.692 9.31l3.312 3.314v-2.506zm9.936 9.937h-2.504l3.314 3.312 1.25-1.252z" /></svg>Install from the Raycast Store</a>
+                </div>
+                <ul class="facts rc-facts" data-reveal="rise" style="--reveal-delay: 180ms">
+                  <li>macOS</li>
+                  <li>Needs a GitHub account</li>
+                  <li>Writes nothing on GitHub</li>
+                </ul>
+                <p class="rc-new" data-reveal="rise" style="--reveal-delay: 240ms"><span>New to Raycast? <a href="https://raycast.com/?via=undolog" rel="sponsored noopener">Get Raycast</a></span> <span class="rc-tag">affiliate link</span></p>
+              </div>
+              <figure class="rc-stage" data-reveal="morph">
+                <img class="rc-win rc-win-back" src="raycast/raycast-setup-600.webp" srcset="raycast/raycast-setup-600.webp 600w, raycast/raycast-setup-900.webp 900w, raycast/raycast-setup-1200.webp 1200w" sizes="(max-width: 560px) 1px, (max-width: 980px) min(503px, calc(74vw - 73px)), 430px" width="1200" height="760" alt="Raycast running Set up Glancecard: the profile repository, the workflow and its version, Dependabot and the last run, each with a green check, and the cards it wrote" loading="lazy" decoding="async" />
+                <img class="rc-win rc-win-front" src="raycast/raycast-looks-750.webp" srcset="raycast/raycast-looks-750.webp 750w, raycast/raycast-looks-1100.webp 1100w, raycast/raycast-looks-1500.webp 1500w" sizes="(max-width: 560px) calc(100vw - 58px), (max-width: 980px) min(598px, calc(88vw - 86px)), 510px" width="1500" height="950" alt="Raycast running Repository Card: octoscope's card in six looks side by side, Midnight, Aurora, Upside Down, Hyperspace, Bridge and Nebula" loading="lazy" decoding="async" />
+              </figure>
+            </div>
+            <ul class="rc-feats" data-scope>
+              <li data-reveal="rise">
+                <span class="rc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></svg></span>
+                <h3>Pick a look by eye</h3>
+                <p>Profile Card and Repository Card lay the card out in every look, in one grid. <kbd><span aria-hidden="true">↵</span><span class="rc-sr">Return</span></kbd> shows it at full width, <kbd><span aria-hidden="true">⌘T</span><span class="rc-sr">Command-T</span></kbd> turns it to its light side and back.</p>
+              </li>
+              <li data-reveal="rise" style="--reveal-delay: 80ms">
+                <span class="rc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg></span>
+                <h3>Copy or save the SVG</h3>
+                <p>Copy the SVG, copy it as a file to paste in Finder, Slack or Figma, or save it to Downloads. <kbd><span aria-hidden="true">⌘Y</span><span class="rc-sr">Command-Y</span></kbd> opens it in Quick Look, as large as your screen.</p>
+              </li>
+              <li data-reveal="rise" style="--reveal-delay: 160ms">
+                <span class="rc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5 5 7l2.5-2.5" /><path d="M3.5 11.5 5 13l2.5-2.5" /><path d="M3.5 17.5 5 19l2.5-2.5" /><path d="M11 6h9" /><path d="M11 12h9" /><path d="M11 18h9" /></svg></span>
+                <h3>Set up your README cards</h3>
+                <p>Set up Glancecard shows where you stand: the workflow and its version, Dependabot, the last run. Then it hands you the workflow as a GitHub page, filled in, for you to commit.</p>
+              </li>
+              <li data-reveal="rise" style="--reveal-delay: 240ms">
+                <span class="rc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-5.5 8.28" /></svg></span>
+                <h3>Ask @glancecard</h3>
+                <p>In Raycast AI, ask for the numbers behind a card. Every tool only reads.</p>
+                <code class="rc-ask"><b>@glancecard</b> How many stars did gfazioli/octoscope get in the last 30 days?</code>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
       <section id="why" aria-labelledby="why-title">
         <div class="wrap">
           <div data-scope>
@@ -1846,6 +2191,10 @@ Change nothing else, and add no tokens or secrets: the workflow uses the token G
             <summary>Why do the commit days look a few hours off?</summary>
             <p>GitHub returns commit times in UTC and drops the author's offset. Set <code>time-zone</code> to yours, such as <code>Europe/Rome</code>, and the calendar and the rhythm are read there.</p>
           </details>
+          <details data-reveal="rise">
+            <summary>Is there a Raycast extension?</summary>
+            <p>Yes: <a href="https://www.raycast.com/Undolog/glancecard">Glancecard for Raycast</a>. It shows a profile or a public repository as a card in every look, copies or saves the SVG, and sets up your README cards: the workflow as a GitHub page, filled in, for you to commit. It reads public data only and writes nothing on GitHub.</p>
+          </details>
         </div>
       </section>
 
@@ -1868,6 +2217,7 @@ Change nothing else, and add no tokens or secrets: the workflow uses the token G
         <nav class="footer-links" aria-label="Elsewhere">
           <a href="https://github.com/gfazioli/glancecard">GitHub</a>
           <a href="https://github.com/marketplace/actions/glancecard">Marketplace</a>
+          <a href="https://www.raycast.com/Undolog/glancecard">Raycast extension</a>
           <a href="https://github.com/gfazioli/glancecard/releases">Releases</a>
           <a href="https://discord.gg/rdWu5yFCR6"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.983 3l.123 .006c2.014 .214 3.527 .672 4.966 1.673a1 1 0 0 1 .371 .488c1.876 5.315 2.373 9.987 1.451 12.28c-1.003 2.005 -2.606 3.553 -4.394 3.553c-.732 0 -1.693 -.968 -2.328 -2.045a21.512 21.512 0 0 0 2.103 -.493a1 1 0 1 0 -.55 -1.924c-3.32 .95 -6.13 .95 -9.45 0a1 1 0 0 0 -.55 1.924c.717 .204 1.416 .37 2.103 .494c-.635 1.075 -1.596 2.044 -2.328 2.044c-1.788 0 -3.391 -1.548 -4.428 -3.629c-.888 -2.217 -.39 -6.89 1.485 -12.204a1 1 0 0 1 .371 -.488c1.439 -1.001 2.952 -1.459 4.966 -1.673a1 1 0 0 1 .935 .435l.063 .107l.651 1.285l.137 -.016a12.97 12.97 0 0 1 2.643 0l.134 .016l.65 -1.284a1 1 0 0 1 .754 -.54l.122 -.009zm-5.983 7a2 2 0 0 0 -1.977 1.697l-.018 .154l-.005 .149l.005 .15a2 2 0 1 0 1.995 -2.15zm6 0a2 2 0 0 0 -1.977 1.697l-.018 .154l-.005 .149l.005 .15a2 2 0 1 0 1.995 -2.15z" /></svg>Discord</a>
           <a href="https://github.com/gfazioli/glancecard/issues">Report an issue</a>
