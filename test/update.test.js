@@ -30,6 +30,10 @@ test("a run behind the latest release says so, and names @v1", async () => {
   );
 });
 
+test("a run behind within its major names that major's tag", async () => {
+  assert.match(await updateNotice(client({ tag_name: "v2.3.0" }), "2.1.0"), /this run used 2\.1\.0\. Point the uses: line at gfazioli\/glancecard@v2 /);
+});
+
 test("a new major version is named as one, with its own tag", async () => {
   assert.equal(
     await updateNotice(client({ tag_name: "v2.0.0" }), "1.4.0"),
