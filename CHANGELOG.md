@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.0 — 2026-12-06
+
+**Every card says where it comes from.**
+
+- Every card, profile and repository, in every look and on both sides, now ends with a short credit: *Created with glancecard by Undolog · gfazioli.github.io/glancecard*. A reader who likes a card in a README has a way back to the tool.
+- It sits right-aligned in a row of its own under the last panel, above the bottom band, so the pumpkins, the tree, the copper bars and the tube's prompt keep their room, and it reads at 4.5:1 or more on every look.
+- Opened on its own, the SVG links the line to the site; in a README, where GitHub shows the card as an image, the address is there to read.
+- Each card is 26 px taller. Everything else is drawn exactly as it was.
+
 ## 0.9.1 — 2026-12-01
 
 **Release notes that cannot stall a card.**
