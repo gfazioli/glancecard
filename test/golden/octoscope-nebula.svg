@@ -3,6 +3,7 @@
 <desc id="d">Terminal dashboard for GitHub — followers, stars, PRs and issues at a glance, auto-refreshed. 633 commits, 633 commits in the last year, 68 stars, 55 releases (latest v0.39.0), 2 contributors.</desc>
 <style>
   text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #e6edf3; }
+  [aria-hidden="true"] { pointer-events: none; }
   .mono, .tagname { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
   .disp { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
   .h-name { font-size: 26px; font-weight: 700; fill: #ffffff; }

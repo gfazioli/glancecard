@@ -3,6 +3,7 @@
 <desc id="d">React Switch Button control. 125 commits, 0 commits in the last year, 86 stars, 15 releases (latest v2.3.5), 9 contributors.</desc>
 <style>
   text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #e6edf3; }
+  [aria-hidden="true"] { pointer-events: none; }
   .mono, .tagname { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
   .disp { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
   .h-name { font-size: 26px; font-weight: 700; fill: #ffffff; }
