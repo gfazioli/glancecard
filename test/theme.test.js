@@ -4,7 +4,7 @@ import { profileModel } from "../src/profile/model.js";
 import { renderProfile } from "../src/profile/render.js";
 import { repoModel } from "../src/repo/model.js";
 import { renderRepo } from "../src/repo/render.js";
-import { contrast, display, inSeason, lightOf, LOOK_NAMES, over, resolveLook, theme, THEME_NAMES } from "../src/theme.js";
+import { contrast, display, inSeason, lightOf, LOOK_NAMES, mix, over, resolveLook, theme, THEME_NAMES } from "../src/theme.js";
 import { kit } from "../src/svg.js";
 import { textWidth, wrap } from "../src/text.js";
 import { fixture } from "./support/cases.js";
@@ -65,6 +65,13 @@ const ground = (t) => {
   const under = [1, 3, 5].map((i) => parseInt(t.canvas[1].slice(i, i + 2), 16));
   return `#${under.map((v, i) => Math.round(v + ([r, g, b][i] - v) * a).toString(16).padStart(2, "0")).join("")}`;
 };
+// An rgba() ink laid on a printout's paper, where the struck dots leave 89% of it.
+const laid = (rgba, under) => {
+  const [r, gr, b, a0] = rgba.match(/[\d.]+/g).map(Number);
+  const a = a0 * 0.89;
+  const u = [1, 3, 5].map((i) => parseInt(under.slice(i, i + 2), 16));
+  return `#${u.map((v, i) => Math.round(v + ([r, gr, b][i] - v) * a).toString(16).padStart(2, "0")).join("")}`;
+};
 for (const look of LIGHT_SIDES) {
   test(`${look} reads on its own paper`, () => {
     const t = theme(look);
@@ -121,6 +128,55 @@ for (const look of LOOK_NAMES) {
       assert.equal(top, 24 + t.topBand);
       assert.ok(height > 0);
     });
+
+    // The credit, in a row of its own: below every text of the content,
+    // above the bottom band, whose decorations it never meets, and at 4.5:1
+    // or more on the ground under it.
+    test(`${look} credits glancecard under the ${card} card, clear of the content and the bottom band, at 4.5:1`, () => {
+      const t = theme(look);
+      const height = Number(svg.match(/<svg[^>]* height="(\d+)"/)[1]);
+      const credits = [...svg.matchAll(/<a href="https:\/\/gfazioli\.github\.io\/glancecard\/"><text x="([\d.]+)" y="([\d.]+)" class="credit" text-anchor="end">([^<]+)<\/text><\/a>/g)];
+      assert.equal(credits.length, 1);
+      const [x, y] = credits[0].slice(1, 3).map(Number);
+      const words = credits[0][3];
+      assert.equal(words, "Created with glancecard by Undolog · gfazioli.github.io/glancecard");
+      assert.equal(x, 880 - 24 - 2);
+      // Its descenders stay above the band.
+      assert.ok(y + 4 <= height - 24 - t.bottomBand, `the credit at ${y} enters the bottom band at ${height - 24 - t.bottomBand}`);
+      // Every other text but a terminal's prompt sits a line or more above it.
+      const above = [...svg.matchAll(/<text\b([^>]*)>/g)]
+        .map(([, attrs]) => ({ y: Number(attrs.match(/ y="([\d.]+)"/)?.[1]), cls: attrs.match(/ class="([^"]+)"/)?.[1] ?? "" }))
+        .filter((e) => !/\b(credit|prompt)\b/.test(e.cls) && Number.isFinite(e.y));
+      const lowest = Math.max(...above.map((e) => e.y));
+      assert.ok(lowest <= y - 24, `a text at ${lowest} crowds the credit at ${y}`);
+      // The ground under it: the canvas's diagonal gradient and the look's
+      // glows where it is drawn; on a terminal or a Workbench any of its
+      // grounds under a glow at its peak; on a printout its paper and its
+      // bars, the ink struck at 89%.
+      const ink = svg.match(/\.credit \{ font-size: 11px; fill: (rgba\([^)]+\)); \}/)[1];
+      const grounds = [];
+      if (t.crt || t.paper || look === "workbench") {
+        for (const g of [...t.canvas, ...(t.paper?.bar ? [t.paper.bar] : [])]) grounds.push(g, ...t.glows.map(([c, o]) => mix(g, c, o)));
+      } else {
+        const w = textWidth(words, 11, 400, t.mono);
+        for (let i = 0; i <= 12; i++) {
+          for (const dy of [-8, 0]) {
+            const [px, py] = [x - w + (w * i) / 12, y + dy];
+            const along = (px / 880 + py / height) / 2;
+            let g = along < 0.5 ? mix(t.canvas[0], t.canvas[1], along * 2) : mix(t.canvas[1], t.canvas[2], along * 2 - 1);
+            for (const [c, o, gx, gy, r] of t.glows) {
+              const d = Math.hypot(px - gx * 880, py - gy * height);
+              if (d < r) g = mix(g, c, o * (1 - d / r));
+            }
+            grounds.push(g);
+          }
+        }
+      }
+      for (const g of grounds) {
+        const c = contrast(t.paper ? laid(ink, g) : over(ink, g), g);
+        assert.ok(c >= 4.5, `the credit at ${c.toFixed(2)}:1 on ${g}`);
+      }
+    });
   }
 }
 
@@ -140,14 +196,7 @@ for (const look of PRINTOUTS) {
       for (const [role, colour] of Object.entries(t.accent)) assert.ok(contrast(struck(colour), g) >= 4.5, `${role} ${colour} struck on ${g} at ${contrast(struck(colour), g).toFixed(2)}:1`);
     }
     for (const level of t.levels.slice(1)) assert.ok(contrast(level, t.levels[0]) >= 1.05, `level ${level}`);
-    // Every label, the faintest too, laid over the paper and over a bar,
-    // where the struck dots leave 89% of the ink.
-    const laid = (rgba, under) => {
-      const [r, gr, b, a0] = rgba.match(/[\d.]+/g).map(Number);
-      const a = a0 * 0.89;
-      const u = [1, 3, 5].map((i) => parseInt(under.slice(i, i + 2), 16));
-      return `#${u.map((v, i) => Math.round(v + ([r, gr, b][i] - v) * a).toString(16).padStart(2, "0")).join("")}`;
-    };
+    // Every label, the faintest too, laid over the paper and over a bar.
     for (const [role, ink] of Object.entries(t.text).filter(([, c]) => c.startsWith("rgba"))) {
       for (const g of [t.canvas[1], ...(t.paper.bar ? [t.paper.bar] : [])]) assert.ok(contrast(laid(ink, g), g) >= 4.5, `${role} on ${g}`);
     }

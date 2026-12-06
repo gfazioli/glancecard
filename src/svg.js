@@ -14,6 +14,11 @@ export const IW = W - PAD * 2;
 export const GAP = 12;
 export const SECTION = 16;
 export const HALF = (IW - SECTION) / 2;
+// The credit's row, added under every card's content above its bottom band,
+// and what it says: where the card was made and the address to find it.
+const CREDIT = 26;
+const SITE = "https://gfazioli.github.io/glancecard/";
+const CREDIT_TEXT = "Created with glancecard by Undolog · gfazioli.github.io/glancecard";
 
 /** How a year of days is drawn: a line of daily counts, or GitHub's calendar of squares. */
 export const CALENDARS = ["chart", "grid"];
@@ -660,8 +665,17 @@ ${foot}</g>`,
    * the frame, `body`, then the decorations in front. `contentTop` is where
    * the content starts, `ledge` the first panel's top edge. A terminal look
    * writes `prompt` ({ user, command, day }) above and below the card.
+   *
+   * `content` is the height the card's content needs, its bottom margin and
+   * band included; the credit's row is added here, right-aligned under the
+   * last panel, so the bottom band's decorations keep their room. GitHub
+   * shows a README's SVG as an image, where the link is inert: the address
+   * is written out to be read.
    */
-  function frame({ height, title, desc, defs = "", body, contentTop = PAD, ledge = PAD, prompt = null }) {
+  function frame({ height: content, title, desc, defs = "", body, contentTop = PAD, ledge = PAD, prompt = null }) {
+    const height = content + CREDIT;
+    const credit = `
+  <a href="${SITE}"><text x="${W - PAD - 2}" y="${content - PAD - t.bottomBand + CREDIT - 6}" class="credit" text-anchor="end">${CREDIT_TEXT}</text></a>`;
     const decor = decorate(t.name, { width: W, height, contentTop, ledge });
     const glows = t.glows
       .map(
@@ -705,7 +719,7 @@ ${lit}${decor.behind ? `\n<g aria-hidden="true">${decor.behind}</g>` : ""}
   </linearGradient>${glows}${nameGlow}${decor.defs ? `\n  ${decor.defs}` : ""}${layers.defs}${defs}
 </defs>
 ${ground}
-${layers.body(body)}${decor.front ? `\n<g clip-path="url(#card)" aria-hidden="true">${decor.front}</g>` : ""}${layers.over}
+${layers.body(body + credit)}${decor.front ? `\n<g clip-path="url(#card)" aria-hidden="true">${decor.front}</g>` : ""}${layers.over}
 </svg>
 `;
   }

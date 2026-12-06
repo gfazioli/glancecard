@@ -194,7 +194,7 @@ const LOOKS = {
 export const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const hexOf = (c) => `#${c.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 /** `a` moved toward `b` by `t`. */
-const mix = (a, b, t) => hexOf(rgb(a).map((v, i) => v + (rgb(b)[i] - v) * t));
+export const mix = (a, b, t) => hexOf(rgb(a).map((v, i) => v + (rgb(b)[i] - v) * t));
 /** `hex` as an rgba() at alpha `a`. */
 const rgba = (hex, a) => `rgba(${rgb(hex).join(",")},${a})`;
 /** An rgba() fill laid over the opaque `under`. */
@@ -609,6 +609,7 @@ export function styles(t) {
   .bio { font-size: 13px; fill: ${x.body}; }
   .h-meta { font-size: 11.5px; fill: ${x.muted}; }
   .updated { font-size: 11px; fill: ${x.faint}; }
+  .credit { font-size: 11px; fill: ${x.soft}; }
   .desc { font-size: 15px; font-weight: 700; fill: ${x.strong}; }
   .pill { font-size: 11.5px; font-weight: 600; fill: ${x.body}; }
   .pill-off { font-size: 11.5px; font-weight: 600; fill: ${x.off}; }
