@@ -10,6 +10,11 @@ on:
 permissions:
   contents: write
 
+# Two releases published together move the tag one after the other.
+concurrency:
+  group: major-tag
+  cancel-in-progress: false
+
 jobs:
   move:
     if: ${{ !github.event.release.prerelease }}
@@ -28,6 +33,15 @@ jobs:
           fi
           MAJOR="v${BASH_REMATCH[1]}"
           if [ "$MAJOR" = "v0" ]; then echo "0.x has no major tag"; exit 0; fi
+          # Only the newest stable release of its major moves the tag: a maintenance
+          # release of an older line, or a rerun of an older release's job, does not
+          # take it back.
+          NEWEST=$(gh api --paginate "repos/$REPO/releases?per_page=100" \
+            --jq '.[] | select(.draft or .prerelease | not) | .tag_name' \
+            | grep -E "^${MAJOR}\.[0-9]+\.[0-9]+$" | sort -V | tail -n 1)
+          if [ "$NEWEST" != "$TAG" ]; then
+            echo "::notice::$TAG is not the newest ${MAJOR} release ($NEWEST is): $MAJOR left where it is"; exit 0
+          fi
           if gh api "repos/$REPO/git/ref/tags/$MAJOR" > /dev/null 2>&1; then
             gh api -X PATCH "repos/$REPO/git/refs/tags/$MAJOR" -f sha="$SHA" -F force=true > /dev/null
           else
