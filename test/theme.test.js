@@ -149,6 +149,15 @@ for (const look of LOOK_NAMES) {
         .filter((e) => !/\b(credit|prompt)\b/.test(e.cls) && Number.isFinite(e.y));
       const lowest = Math.max(...above.map((e) => e.y));
       assert.ok(lowest <= y - 24, `a text at ${lowest} crowds the credit at ${y}`);
+      // Nothing drawn after it takes the pointer from its link: every group
+      // that follows, a decoration in front or the tube's glass, is set aside.
+      assert.match(svg, /\[aria-hidden="true"\] \{ pointer-events: none; \}/);
+      // (The groups the credit sits in close on the way, a tube's bloom.)
+      let depth = 0;
+      for (const [, close, attrs] of svg.slice(svg.indexOf("</a>")).matchAll(/<(\/?)g\b([^>]*)>/g)) {
+        if (close) depth = Math.max(0, depth - 1);
+        else if (depth++ === 0) assert.match(attrs, /aria-hidden="true"/, `a group over the credit: <g${attrs}>`);
+      }
       // The ground under it: the canvas's diagonal gradient and the look's
       // glows where it is drawn; on a terminal or a Workbench any of its
       // grounds under a glow at its peak; on a printout its paper and its

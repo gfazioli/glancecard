@@ -600,6 +600,7 @@ export function styles(t) {
     .join(" ");
   return `
   text { font-family: ${t.body}; fill: ${x.base}; }
+  [aria-hidden="true"] { pointer-events: none; }
   .mono, .tagname { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
   .disp { ${disp} }
   .h-name { font-size: 26px; font-weight: 700; fill: ${x.strong}; }

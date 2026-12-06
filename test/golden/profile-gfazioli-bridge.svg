@@ -3,6 +3,7 @@
 <desc id="d">16,635 contributions in the last year, 788 stars across 69 public repositories, 1,821 pull requests, 137 followers.</desc>
 <style>
   text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #e6edf3; }
+  [aria-hidden="true"] { pointer-events: none; }
   .mono, .tagname { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
   .disp { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; font-stretch: condensed; letter-spacing: 1px; }
   .h-name { font-size: 26px; font-weight: 700; fill: #ffffff; }
