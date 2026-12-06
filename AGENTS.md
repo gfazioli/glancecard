@@ -171,7 +171,8 @@ release prints a `::notice` (`updateNotice` in `src/action.js`). The promise
 to users is the README's *Staying up to date*: a release that would break a
 `v1` workflow is `v2`, with its own tag, and `v1` stays on the last 1.x.
 Publishing the GitHub Release moves the tag: `.github/workflows/major-tag.yml`
-points `v<major>` at the release's commit (never for 0.x or a prerelease).
+points `v<major>` at the newest stable release of that major, read from the
+release list (never for 0.x or a prerelease).
 Check its run and `git ls-remote origin v1`. If it fails (GitHub can refuse a
 workflow token a ref whose move changes `.github/workflows/`), move it by
 hand: `git tag -f v1 v1.x.y^{} && git push -f origin v1`. A broken release
