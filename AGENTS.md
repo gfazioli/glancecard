@@ -166,16 +166,17 @@ instrument (Lighthouse, the crawler check, the cost at rest and of a scroll).
 
 Every release gets its pinned tag (`v1.0.0`, `v1.1.0`, …) and, since 1.0.0,
 moves the major tag `v1` to the same commit (user, 2026-12-06: "l'obiettivo è
-che i customer abbiano sempre l'ultima versione"). The README tells users to
-write `@v1`, so a release reaches every such workflow at its next run, and a
-run behind the latest release prints a `::notice` naming it
-(`updateNotice` in `src/action.js`). Within `v1` an input, an output, a
-file name or a default that changes what a workflow writes never breaks: a
-release that needs that is `v2`, with its own tag, and `v1` stays on the last
-1.x. How a card looks may change in a minor; say so in the release notes.
-After the GitHub Release (the order matters, a tag must not move before its
-release exists): `git tag -f v1 v1.x.y^{} && git push -f origin v1`, then
-check `git ls-remote origin v1` names the release's commit. `package.json`
+che i customer abbiano sempre l'ultima versione"); a run behind the latest
+release prints a `::notice` (`updateNotice` in `src/action.js`). The promise
+to users is the README's *Staying up to date*: a release that would break a
+`v1` workflow is `v2`, with its own tag, and `v1` stays on the last 1.x.
+Publishing the GitHub Release moves the tag: `.github/workflows/major-tag.yml`
+points `v<major>` at the release's commit (never for 0.x or a prerelease).
+Check its run and `git ls-remote origin v1`. If it fails (GitHub can refuse a
+workflow token a ref whose move changes `.github/workflows/`), move it by
+hand: `git tag -f v1 v1.x.y^{} && git push -f origin v1`. A broken release
+is rolled back the same way, to the previous release's commit, then fixed
+forward. `package.json`
 `version` and `CHANGELOG.md` change in the release PR; the README and the
 site say `@v1` and need no bump. Each release is also published to npm from
 the tagged commit (`npm publish`, by hand, from a clean checkout of the tag:

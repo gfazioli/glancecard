@@ -1,0 +1,37 @@
+name: Major tag
+
+# A published release moves its major tag to its commit (v1.4.0 moves v1), so
+# `uses: gfazioli/glancecard@v1` runs the latest 1.x release from the next run
+# on. A 0.x release, a prerelease or a tag that is not vX.Y.Z moves nothing.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  move:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Move the major tag to the release's commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [[ ! "$TAG" =~ ^v([0-9]+)\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::notice::$TAG is not vX.Y.Z: no major tag moved"; exit 0
+          fi
+          MAJOR="v${BASH_REMATCH[1]}"
+          if [ "$MAJOR" = "v0" ]; then echo "0.x has no major tag"; exit 0; fi
+          if gh api "repos/$REPO/git/ref/tags/$MAJOR" > /dev/null 2>&1; then
+            gh api -X PATCH "repos/$REPO/git/refs/tags/$MAJOR" -f sha="$SHA" -F force=true > /dev/null
+          else
+            gh api -X POST "repos/$REPO/git/refs" -f ref="refs/tags/$MAJOR" -f sha="$SHA" > /dev/null
+          fi
+          test "$(gh api "repos/$REPO/git/ref/tags/$MAJOR" --jq .object.sha)" = "$SHA"
+          echo "$MAJOR now points at $TAG ($SHA)." >> "$GITHUB_STEP_SUMMARY"
