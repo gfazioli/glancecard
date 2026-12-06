@@ -164,12 +164,23 @@ instrument (Lighthouse, the crawler check, the cost at rest and of a scroll).
 
 ## Releases
 
-Pinned tags only (`v0.1.0`, `v0.2.0`, …), no moving `v0` tag: users pin a version or a
-SHA and Dependabot moves them. `package.json` `version` and `CHANGELOG.md`
-change in the release PR. Since 0.9.0 each release is also published to npm
-from the tagged commit (`npm publish`, by hand, from a clean checkout of the
-tag: `npm pack --dry-run` lists what goes), so `npx glancecard` and the
-library follow the Action.
+Every release gets its pinned tag (`v1.0.0`, `v1.1.0`, …) and, since 1.0.0,
+moves the major tag `v1` to the same commit (user, 2026-12-06: "l'obiettivo è
+che i customer abbiano sempre l'ultima versione"). The README tells users to
+write `@v1`, so a release reaches every such workflow at its next run, and a
+run behind the latest release prints a `::notice` naming it
+(`updateNotice` in `src/action.js`). Within `v1` an input, an output, a
+file name or a default that changes what a workflow writes never breaks: a
+release that needs that is `v2`, with its own tag, and `v1` stays on the last
+1.x. How a card looks may change in a minor; say so in the release notes.
+After the GitHub Release (the order matters, a tag must not move before its
+release exists): `git tag -f v1 v1.x.y^{} && git push -f origin v1`, then
+check `git ls-remote origin v1` names the release's commit. `package.json`
+`version` and `CHANGELOG.md` change in the release PR; the README and the
+site say `@v1` and need no bump. Each release is also published to npm from
+the tagged commit (`npm publish`, by hand, from a clean checkout of the tag:
+`npm pack --dry-run` lists what goes), so `npx glancecard` and the library
+follow the Action.
 
 CI's action job and the Pages build both read the author's profile, whose
 star histories take ~430 requests from a cold `.stars.json`, and the

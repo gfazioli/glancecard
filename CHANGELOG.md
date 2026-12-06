@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0 — 2026-12-06
+
+**Your cards, always on the latest glancecard.**
+
+- `uses: gfazioli/glancecard@v1` now runs the latest release, always: the `v1` tag moves to every 1.x release the day it ships, so the next daily run draws with it, with nothing to merge. The README, the site's editor and the one-paste prompt write `@v1`.
+- Within `v1` the inputs, the outputs and the file names your READMEs point at keep working. A release that would break a `v1` workflow comes as `v2`, a line you change yourself.
+- A run behind the latest release says so in its summary, with the version it used and how to move. The check is one request per run, and a failed check never fails the run.
+- Pinning still works as before: `@v1.0.0`, or a commit SHA with the version as a comment, moved by Dependabot.
+- Every card is drawn exactly as in 0.10.0.
+
 ## 0.10.0 — 2026-12-06
 
 **Every card says where it comes from.**

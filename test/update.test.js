@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { isNewer, updateNotice } from "../src/action.js";
+
+const client = (answer) => ({
+  calls: [],
+  async rest(path) {
+    this.calls.push(path);
+    if (answer instanceof Error) throw answer;
+    return { data: answer, link: "" };
+  },
+});
+
+test("isNewer compares versions part by part, with or without the v", () => {
+  assert.equal(isNewer("1.0.0", "0.10.0"), true);
+  assert.equal(isNewer("v0.10.0", "0.9.1"), true);
+  assert.equal(isNewer("1.2.0", "1.10.0"), false);
+  assert.equal(isNewer("1.0.0", "1.0.0"), false);
+  assert.equal(isNewer("0.9.0", "1.0.0"), false);
+  assert.equal(isNewer("latest", "1.0.0"), false);
+});
+
+test("a run behind the latest release says so, and names @v1", async () => {
+  const c = client({ tag_name: "v1.1.0" });
+  const notice = await updateNotice(c, "1.0.0");
+  assert.deepEqual(c.calls, ["/repos/gfazioli/glancecard/releases/latest"]);
+  assert.equal(
+    notice,
+    "glancecard 1.1.0 is out; this run used 1.0.0. Point the uses: line at gfazioli/glancecard@v1 to always run the latest release, or merge the pull request Dependabot opens for it.",
+  );
+});
+
+test("a run on the latest release, or ahead of it, says nothing", async () => {
+  assert.equal(await updateNotice(client({ tag_name: "v1.0.0" }), "1.0.0"), null);
+  assert.equal(await updateNotice(client({ tag_name: "v0.10.0" }), "1.0.0"), null);
+});
+
+test("a release that cannot be read never fails the run", async () => {
+  assert.equal(await updateNotice(client(new Error("GET: HTTP 403")), "1.0.0"), null);
+  assert.equal(await updateNotice(client({}), "1.0.0"), null);
+  assert.equal(await updateNotice(client(null), "1.0.0"), null);
+});
