@@ -30,13 +30,14 @@ test("a run behind the latest release says so, and names @v1", async () => {
   );
 });
 
-test("a run on the latest release, or ahead of it, says nothing", async () => {
-  assert.equal(await updateNotice(client({ tag_name: "v1.0.0" }), "1.0.0"), null);
-  assert.equal(await updateNotice(client({ tag_name: "v0.10.0" }), "1.0.0"), null);
+test("a new major version is named as one, with its own tag", async () => {
+  assert.equal(
+    await updateNotice(client({ tag_name: "v2.0.0" }), "1.4.0"),
+    "glancecard 2.0.0 is out, a new major version; this run used 1.4.0. Read its release notes, then point the uses: line at gfazioli/glancecard@v2.",
+  );
 });
 
-test("a release that cannot be read never fails the run", async () => {
-  assert.equal(await updateNotice(client(new Error("GET: HTTP 403")), "1.0.0"), null);
-  assert.equal(await updateNotice(client({}), "1.0.0"), null);
-  assert.equal(await updateNotice(client(null), "1.0.0"), null);
+test("a run on the latest release or ahead of it says nothing, and an unreadable release never fails the run", async () => {
+  for (const answer of [{ tag_name: "v1.0.0" }, { tag_name: "v0.10.0" }, new Error("GET: HTTP 403"), {}, null])
+    assert.equal(await updateNotice(client(answer), "1.0.0"), null);
 });
