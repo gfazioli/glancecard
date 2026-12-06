@@ -75,7 +75,7 @@ export async function updateNotice(client, current) {
     const major = latest.split(".")[0];
     if (major !== current.split(".")[0] && major !== "0")
       return `glancecard ${latest} is out, a new major version; this run used ${current}. Read its release notes, then point the uses: line at gfazioli/glancecard@v${major}.`;
-    return `glancecard ${latest} is out; this run used ${current}. Point the uses: line at gfazioli/glancecard@v1 to always run the latest release, or merge the pull request Dependabot opens for it.`;
+    return `glancecard ${latest} is out; this run used ${current}. Point the uses: line at gfazioli/glancecard@v${Math.max(1, Number(major))} to always run the latest release, or merge the pull request Dependabot opens for it.`;
   } catch {
     return null;
   }
