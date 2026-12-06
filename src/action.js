@@ -52,6 +52,31 @@ export function kept(workspace, state) {
   return state.map((f) => path.relative(workspace, f)).filter((f) => git(workspace, ["check-ignore", "-q", "--", f]).status !== 0);
 }
 
+/** Whether version `a` ("1.2.0" or "v1.2.0") comes after `b`. */
+export function isNewer(a, b) {
+  const parts = (v) => String(v).replace(/^v/, "").split(/[.-]/).slice(0, 3).map(Number);
+  const [x, y] = [parts(a), parts(b)];
+  if ([...x, ...y].some(Number.isNaN)) return false;
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
+  return false;
+}
+
+/**
+ * What a run that is behind the latest release says, or null: when it is
+ * not, and whenever the release cannot be read, since a notice must never
+ * fail a run.
+ */
+export async function updateNotice(client, current) {
+  try {
+    const { data } = await client.rest("/repos/gfazioli/glancecard/releases/latest");
+    const latest = String(data?.tag_name ?? "").replace(/^v/, "");
+    if (!isNewer(latest, current)) return null;
+    return `glancecard ${latest} is out; this run used ${current}. Point the uses: line at gfazioli/glancecard@v1 to always run the latest release, or merge the pull request Dependabot opens for it.`;
+  } catch {
+    return null;
+  }
+}
+
 /** Commits `files` (paths relative to `workspace`) and pushes; false when nothing changed. */
 export function commit(workspace, files, message) {
   if (git(workspace, ["rev-parse", "--is-inside-work-tree"]).status !== 0) {
@@ -75,8 +100,9 @@ async function main() {
   const profile = input("profile") || null;
   if (!repos.length && !profile) throw new Error("set repos, profile, or both");
 
+  const client = createClient({ token: input("token"), userAgent: `glancecard/${version}` });
   const { files, failures, state } = await renderCards({
-    client: createClient({ token: input("token"), userAgent: `glancecard/${version}` }),
+    client,
     repos,
     profile,
     outDir,
@@ -102,6 +128,9 @@ async function main() {
   }
   setOutput("committed", String(committed));
   console.log(committed ? "Committed the cards." : "No commit.");
+
+  const notice = await updateNotice(client, version);
+  if (notice) console.log(`::notice title=glancecard update::${escapeData(notice)}`);
 
   for (const f of failures) console.log(`::error title=glancecard::${escapeData(`${f.target}: ${f.error.message}`)}`);
   if (failures.length) process.exitCode = 1;

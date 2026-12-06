@@ -60,7 +60,7 @@ Use the gh CLI; if it is missing or not signed in, stop and tell me how to fix i
        timeout-minutes: 10
        steps:
          - uses: actions/checkout@v7
-         - uses: gfazioli/glancecard@v0.10.0
+         - uses: gfazioli/glancecard@v1
            with:
              profile: <login>
              repos: |
@@ -115,7 +115,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - uses: gfazioli/glancecard@v0.10.0
+      - uses: gfazioli/glancecard@v1
         with:
           profile: your-login
           repos: |
@@ -139,9 +139,9 @@ From another repository, point at the raw file instead: `https://raw.githubuserc
 
 ## Staying up to date
 
-Your workflow runs the version its `uses:` line names, and keeps running it: the cards refresh every day, but the code that draws them changes only when you change that line. glancecard has no moving `v0` tag on purpose, so a new release never changes your cards behind your back.
+`uses: gfazioli/glancecard@v1` runs the latest release, always. The `v1` tag moves to every 1.x release the day it ships, so the next daily run draws with it: nothing to merge, nothing to watch. Within `v1` the inputs, the outputs and the file names your READMEs point at keep working; how a card looks can change from one release to the next, and the [release notes](https://github.com/gfazioli/glancecard/releases) say how. A release that would break a `v1` workflow comes as `v2`, a line you change yourself.
 
-Let [Dependabot](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/auto-update-actions) move it for you. With this file in the repository that runs the workflow, a new glancecard release becomes a pull request that bumps the `uses:` line; read the release notes in it, merge, and the next run draws with the new version:
+To choose when your cards change instead, pin a release (`gfazioli/glancecard@v1.0.0`) or its commit SHA with the version as a comment (`gfazioli/glancecard@<sha> # v1.0.0`, the safest way to pin an action that runs with a write token), and let [Dependabot](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/auto-update-actions) move it. With this file in the repository that runs the workflow, a new release becomes a pull request that bumps the `uses:` line; read the release notes in it, merge, and the next run draws with the new version. On `@v1` it keeps `actions/checkout` current too, and offers `v2` when it comes:
 
 ```yaml
 # .github/dependabot.yml
@@ -153,7 +153,7 @@ updates:
       interval: weekly
 ```
 
-Dependabot also follows a line pinned to a commit SHA with the version as a comment (`gfazioli/glancecard@<sha> # v0.10.0`), the safest way to pin an action that runs with a write token. To be told about releases without Dependabot, watch the repository for releases (*Watch → Custom → Releases*). The README embeds in your other repositories need nothing: they point at the files, not at a version.
+A run that is behind the latest release says so in its summary, with the version it used. The README embeds in your other repositories need nothing: they point at the files, not at a version.
 
 ## Inputs
 
