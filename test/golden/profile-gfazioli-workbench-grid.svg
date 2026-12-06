@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="1136" viewBox="0 0 880 1136" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="1162" viewBox="0 0 880 1162" role="img" aria-labelledby="t d">
 <title id="t">Giovambattista Fazioli's GitHub activity</title>
 <desc id="d">16,635 contributions in the last year, 788 stars across 69 public repositories, 1,821 pull requests, 137 followers.</desc>
 <style>
@@ -12,6 +12,7 @@
   .bio { font-size: 13px; fill: rgba(255,255,255,0.88); }
   .h-meta { font-size: 11.5px; fill: rgba(255,255,255,0.84); }
   .updated { font-size: 11px; fill: rgba(255,255,255,0.78); }
+  .credit { font-size: 11px; fill: rgba(255,255,255,0.9); }
   .desc { font-size: 15px; font-weight: 700; fill: #ffffff; }
   .pill { font-size: 11.5px; font-weight: 600; fill: rgba(255,255,255,0.88); }
   .pill-off { font-size: 11.5px; font-weight: 600; fill: rgba(255,255,255,0.74); }
@@ -46,7 +47,7 @@
   .bar { fill: #000022; }
 </style>
 <defs>
-  <clipPath id="card"><rect width="880" height="1136" rx="4"/></clipPath>
+  <clipPath id="card"><rect width="880" height="1162" rx="4"/></clipPath>
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#0055AA"/>
     <stop offset="0.5" stop-color="#0055AA"/>
@@ -77,12 +78,12 @@
   </linearGradient>
 </defs>
 <g clip-path="url(#card)">
-<rect width="880" height="1136" fill="url(#bg)"/>
+<rect width="880" height="1162" fill="url(#bg)"/>
 <g aria-hidden="true">
-<g class="px"><rect width="880" height="22" fill="#FFFFFF"/><rect y="22" width="880" height="2" fill="#000022"/><rect y="1106" width="880" height="30" fill="#000022"/></g>
+<g class="px"><rect width="880" height="22" fill="#FFFFFF"/><rect y="22" width="880" height="2" fill="#000022"/><rect y="1132" width="880" height="30" fill="#000022"/></g>
 <g transform="translate(850 -2)"><g stroke="#000022" stroke-width="2" shape-rendering="crispEdges"><rect y="3" width="22" height="18" fill="#FFFFFF"/><rect x="4" y="6" width="9" height="7" fill="#FFFFFF"/><rect x="9" y="11" width="9" height="7" fill="#FFFFFF"/></g></g>
-<rect y="1108" width="880" height="6" fill="url(#copper-0)"/><rect y="1115" width="880" height="6" fill="url(#copper-1)"/><rect y="1122" width="880" height="6" fill="url(#copper-2)"/><rect y="1129" width="880" height="6" fill="url(#copper-3)"/>
-<rect class="px" x="1" y="1" width="878" height="1134" rx="3" fill="none" stroke="#000022" stroke-width="2"/>
+<rect y="1134" width="880" height="6" fill="url(#copper-0)"/><rect y="1141" width="880" height="6" fill="url(#copper-1)"/><rect y="1148" width="880" height="6" fill="url(#copper-2)"/><rect y="1155" width="880" height="6" fill="url(#copper-3)"/>
+<rect class="px" x="1" y="1" width="878" height="1160" rx="3" fill="none" stroke="#000022" stroke-width="2"/>
 </g>
 <text x="10" y="16" class="prompt">glancecard profile gfazioli</text>
 </g>
@@ -265,4 +266,5 @@
     <text x="484" y="1059" class="row">Other</text>
     <text x="802" y="1059" class="pct" text-anchor="end">12%</text>
     <text x="838" y="1059" class="count" text-anchor="end">7</text>
+  <a href="https://gfazioli.github.io/glancecard/"><text x="854" y="1096" class="credit" text-anchor="end">Created with glancecard by Undolog · gfazioli.github.io/glancecard</text></a>
 </svg>

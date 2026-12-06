@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="1921" viewBox="0 0 880 1921" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="1947" viewBox="0 0 880 1947" role="img" aria-labelledby="t d">
 <title id="t">gfazioli/octoscope at a glance</title>
 <desc id="d">Terminal dashboard for GitHub — followers, stars, PRs and issues at a glance, auto-refreshed. 633 commits, 633 commits in the last year, 68 stars, 55 releases (latest v0.39.0), 2 contributors.</desc>
 <style>
@@ -12,6 +12,7 @@
   .bio { font-size: 13px; fill: rgba(255,255,255,0.88); }
   .h-meta { font-size: 11.5px; fill: rgba(255,255,255,0.84); }
   .updated { font-size: 11px; fill: rgba(255,255,255,0.78); }
+  .credit { font-size: 11px; fill: rgba(255,255,255,0.9); }
   .desc { font-size: 15px; font-weight: 700; fill: #ffffff; }
   .pill { font-size: 11.5px; font-weight: 600; fill: rgba(255,255,255,0.88); }
   .pill-off { font-size: 11.5px; font-weight: 600; fill: rgba(255,255,255,0.74); }
@@ -46,7 +47,7 @@
   .bar { fill: #000022; }
 </style>
 <defs>
-  <clipPath id="card"><rect width="880" height="1921" rx="4"/></clipPath>
+  <clipPath id="card"><rect width="880" height="1947" rx="4"/></clipPath>
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#0055AA"/>
     <stop offset="0.5" stop-color="#0055AA"/>
@@ -73,12 +74,12 @@
   </linearGradient>
 </defs>
 <g clip-path="url(#card)">
-<rect width="880" height="1921" fill="url(#bg)"/>
+<rect width="880" height="1947" fill="url(#bg)"/>
 <g aria-hidden="true">
-<g class="px"><rect width="880" height="22" fill="#FFFFFF"/><rect y="22" width="880" height="2" fill="#000022"/><rect y="1891" width="880" height="30" fill="#000022"/></g>
+<g class="px"><rect width="880" height="22" fill="#FFFFFF"/><rect y="22" width="880" height="2" fill="#000022"/><rect y="1917" width="880" height="30" fill="#000022"/></g>
 <g transform="translate(850 -2)"><g stroke="#000022" stroke-width="2" shape-rendering="crispEdges"><rect y="3" width="22" height="18" fill="#FFFFFF"/><rect x="4" y="6" width="9" height="7" fill="#FFFFFF"/><rect x="9" y="11" width="9" height="7" fill="#FFFFFF"/></g></g>
-<rect y="1893" width="880" height="6" fill="url(#copper-0)"/><rect y="1900" width="880" height="6" fill="url(#copper-1)"/><rect y="1907" width="880" height="6" fill="url(#copper-2)"/><rect y="1914" width="880" height="6" fill="url(#copper-3)"/>
-<rect class="px" x="1" y="1" width="878" height="1919" rx="3" fill="none" stroke="#000022" stroke-width="2"/>
+<rect y="1919" width="880" height="6" fill="url(#copper-0)"/><rect y="1926" width="880" height="6" fill="url(#copper-1)"/><rect y="1933" width="880" height="6" fill="url(#copper-2)"/><rect y="1940" width="880" height="6" fill="url(#copper-3)"/>
+<rect class="px" x="1" y="1" width="878" height="1945" rx="3" fill="none" stroke="#000022" stroke-width="2"/>
 </g>
 <text x="10" y="16" class="prompt">glancecard repo gfazioli/octoscope</text>
 </g>
@@ -414,4 +415,5 @@
     <rect x="86" y="1808" width="752" height="4" rx="2" fill="rgba(255,255,255,0.16)"/>
     <rect x="86" y="1808" width="4.8" height="4" rx="2" fill="#FF8800"/>
   <text x="42" y="1847" class="foot">Commits on main, according to GitHub</text>
+  <a href="https://gfazioli.github.io/glancecard/"><text x="854" y="1881" class="credit" text-anchor="end">Created with glancecard by Undolog · gfazioli.github.io/glancecard</text></a>
 </svg>
