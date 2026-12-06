@@ -175,9 +175,10 @@ points `v<major>` at the newest stable release of that major, read from the
 release list (never for 0.x or a prerelease).
 Check its run and `git ls-remote origin v1`. If it fails (GitHub can refuse a
 workflow token a ref whose move changes `.github/workflows/`), move it by
-hand: `git tag -f v1 v1.x.y^{} && git push -f origin v1`. A broken release
-is rolled back the same way, to the previous release's commit, then fixed
-forward. `package.json`
+hand: `git tag -f v1 v1.x.y^{} && git push -f origin v1`. To roll back a
+broken release, first mark it a prerelease (`gh release edit v1.x.y
+--prerelease`), so no later run picks it again, then move `v1` by hand to the
+previous release's commit, and fix forward. `package.json`
 `version` and `CHANGELOG.md` change in the release PR; the README and the
 site say `@v1` and need no bump. Each release is also published to npm from
 the tagged commit (`npm publish`, by hand, from a clean checkout of the tag:
