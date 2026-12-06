@@ -3,8 +3,7 @@ name: Major tag
 # A published release points its major tag at the newest stable release of that
 # major (v1.4.0 moves v1), so `uses: gfazioli/glancecard@v1` runs the latest 1.x
 # release from the next run on. Every run reconciles from the release list, so a
-# rerun, an older maintenance release or two runs at once cannot take the tag
-# back. A 0.x release, a prerelease or a tag that is not vX.Y.Z moves nothing.
+# rerun or an older maintenance release cannot take the tag back. A 0.x release, a prerelease or a tag that is not vX.Y.Z moves nothing.
 on:
   release:
     types: [published]
@@ -29,14 +28,24 @@ jobs:
           fi
           MAJOR="v${BASH_REMATCH[1]}"
           if [ "$MAJOR" = "v0" ]; then echo "0.x has no major tag"; exit 0; fi
-          NEWEST=$(gh api --paginate "repos/$REPO/releases?per_page=100" \
-            --jq '.[] | select(.draft or .prerelease | not) | .tag_name' \
-            | grep -E "^${MAJOR}\.[0-9]+\.[0-9]+$" | sort -V | tail -n 1)
-          SHA=$(gh api "repos/$REPO/commits/$NEWEST" --jq .sha)
-          if gh api "repos/$REPO/git/ref/tags/$MAJOR" > /dev/null 2>&1; then
-            gh api -X PATCH "repos/$REPO/git/refs/tags/$MAJOR" -f sha="$SHA" -F force=true > /dev/null
-          else
-            gh api -X POST "repos/$REPO/git/refs" -f ref="refs/tags/$MAJOR" -f sha="$SHA" > /dev/null
-          fi
+          newest() {
+            gh api --paginate "repos/$REPO/releases?per_page=100" \
+              --jq '.[] | select(.draft or .prerelease | not) | .tag_name' \
+              | grep -E "^${MAJOR}\.[0-9]+\.[0-9]+$" | sort -V | tail -n 1
+          }
+          # Moved, then read again: a release published meanwhile, whose own run
+          # may have finished first, is caught here instead of being overwritten.
+          NEWEST=$(newest)
+          for attempt in 1 2 3; do
+            SHA=$(gh api "repos/$REPO/commits/$NEWEST" --jq .sha)
+            if gh api "repos/$REPO/git/ref/tags/$MAJOR" > /dev/null 2>&1; then
+              gh api -X PATCH "repos/$REPO/git/refs/tags/$MAJOR" -f sha="$SHA" -F force=true > /dev/null
+            else
+              gh api -X POST "repos/$REPO/git/refs" -f ref="refs/tags/$MAJOR" -f sha="$SHA" > /dev/null
+            fi
+            AGAIN=$(newest)
+            [ "$AGAIN" = "$NEWEST" ] && break
+            NEWEST=$AGAIN
+          done
           test "$(gh api "repos/$REPO/git/ref/tags/$MAJOR" --jq .object.sha)" = "$SHA"
           echo "$MAJOR points at $NEWEST ($SHA)." >> "$GITHUB_STEP_SUMMARY"

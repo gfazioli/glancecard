@@ -105,8 +105,9 @@ async function main() {
   if (!repos.length && !profile) throw new Error("set repos, profile, or both");
 
   const client = createClient({ token: input("token"), userAgent: `glancecard/${version}` });
-  // Asked while the cards render: it never throws, and it is only a notice.
-  const notice = updateNotice(client, version);
+  // Asked while the cards render, on a client of its own with a short budget
+  // (three 4 s attempts, half-second pauses): it is only a notice, and it never throws.
+  const notice = updateNotice(createClient({ token: input("token"), userAgent: `glancecard/${version}`, timeoutMs: 4000, retryDelayMs: 500 }), version);
   const { files, failures, state } = await renderCards({
     client,
     repos,
