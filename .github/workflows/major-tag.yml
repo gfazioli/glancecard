@@ -1,8 +1,10 @@
 name: Major tag
 
-# A published release moves its major tag to its commit (v1.4.0 moves v1), so
-# `uses: gfazioli/glancecard@v1` runs the latest 1.x release from the next run
-# on. A 0.x release, a prerelease or a tag that is not vX.Y.Z moves nothing.
+# A published release points its major tag at the newest stable release of that
+# major (v1.4.0 moves v1), so `uses: gfazioli/glancecard@v1` runs the latest 1.x
+# release from the next run on. Every run reconciles from the release list, so a
+# rerun, an older maintenance release or two runs at once cannot take the tag
+# back. A 0.x release, a prerelease or a tag that is not vX.Y.Z moves nothing.
 on:
   release:
     types: [published]
@@ -10,42 +12,31 @@ on:
 permissions:
   contents: write
 
-# Two releases published together move the tag one after the other.
-concurrency:
-  group: major-tag
-  cancel-in-progress: false
-
 jobs:
   move:
     if: ${{ !github.event.release.prerelease }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Move the major tag to the release's commit
+      - name: Point the major tag at its newest release
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           TAG: ${{ github.event.release.tag_name }}
-          SHA: ${{ github.sha }}
         run: |
           if [[ ! "$TAG" =~ ^v([0-9]+)\.[0-9]+\.[0-9]+$ ]]; then
             echo "::notice::$TAG is not vX.Y.Z: no major tag moved"; exit 0
           fi
           MAJOR="v${BASH_REMATCH[1]}"
           if [ "$MAJOR" = "v0" ]; then echo "0.x has no major tag"; exit 0; fi
-          # Only the newest stable release of its major moves the tag: a maintenance
-          # release of an older line, or a rerun of an older release's job, does not
-          # take it back.
           NEWEST=$(gh api --paginate "repos/$REPO/releases?per_page=100" \
             --jq '.[] | select(.draft or .prerelease | not) | .tag_name' \
             | grep -E "^${MAJOR}\.[0-9]+\.[0-9]+$" | sort -V | tail -n 1)
-          if [ "$NEWEST" != "$TAG" ]; then
-            echo "::notice::$TAG is not the newest ${MAJOR} release ($NEWEST is): $MAJOR left where it is"; exit 0
-          fi
+          SHA=$(gh api "repos/$REPO/commits/$NEWEST" --jq .sha)
           if gh api "repos/$REPO/git/ref/tags/$MAJOR" > /dev/null 2>&1; then
             gh api -X PATCH "repos/$REPO/git/refs/tags/$MAJOR" -f sha="$SHA" -F force=true > /dev/null
           else
             gh api -X POST "repos/$REPO/git/refs" -f ref="refs/tags/$MAJOR" -f sha="$SHA" > /dev/null
           fi
           test "$(gh api "repos/$REPO/git/ref/tags/$MAJOR" --jq .object.sha)" = "$SHA"
-          echo "$MAJOR now points at $TAG ($SHA)." >> "$GITHUB_STEP_SUMMARY"
+          echo "$MAJOR points at $NEWEST ($SHA)." >> "$GITHUB_STEP_SUMMARY"
