@@ -21,7 +21,7 @@ even `@actions/core`: the runner protocol is `INPUT_*` variables,
   types in `types/index.d.ts`; `glancecard/setup` is `site/editor.js`, typed
   in `types/setup.d.ts`. A name exported and not declared, or declared and
   not exported, fails `test/library.test.js`. Since 0.9.0 the Raycast
-  extension (`~/Lavoro/GitHub/Raycast/glancecard`) imports both: changing
+  extension (`~/Lavoro/Undolog/Raycast/glancecard`) imports both: changing
   what they export, or the README blocks `site/editor.js` rewrites, is a
   change for it too.
 - `src/files.js` — `replaceFile`, how every file is written: a temporary
