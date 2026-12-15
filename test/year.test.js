@@ -106,7 +106,16 @@ test("an empty year draws without a streak, a busiest day or a repository", () =
   assert.equal(m.busiestMonth, null);
   const svg = renderYear(m);
   assert.match(svg, /class="headline">No public commits in 2026 so far</);
-  assert.match(svg, /class="sub">none yet</);
+  assert.match(svg, /class="label disp">Longest streak<\/text>\s*<text [^>]*class="sub">none yet</);
+});
+
+test("while the card's zone is behind GitHub's calendar, the day the calendar has reached is counted too", () => {
+  // 00:30 UTC on 15 December is still the 14th in Los Angeles.
+  const m = yearModel(made({ "2026-12-14": 2, "2026-12-15": 3 }, { now: "2026-12-15T00:30:00Z" }), { timeZone: "America/Los_Angeles" });
+  assert.equal(m.today, "2026-12-14");
+  assert.equal(m.through, "2026-12-15");
+  assert.equal(m.total, 5);
+  assert.equal(m.activeDays, 2);
 });
 
 test("a release counts on the day it fell on in the card's time zone", () => {

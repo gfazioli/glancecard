@@ -29,13 +29,14 @@ export function yearModel(data, { now = new Date(data.fetchedAt), timeZone = "UT
   const first = `${year}-01-01`;
   const last = `${year}-12-31`;
   const finished = today > last;
-  // The last day counted: the year's, or today while it runs.
-  const through = finished ? last : today;
+  const calendar = c.contributionCalendar.weeks.flatMap((w) => w.contributionDays).filter((d) => d.date >= first && d.date <= last);
+  // The last day counted: the year's once it is over; while it runs today,
+  // or the day GitHub's calendar has already reached where the card's zone
+  // is behind it, so the days add up to the totals GitHub gives the year.
+  const reached = calendar.reduce((at, d) => (d.contributionCount && d.date > at ? d.date : at), first);
+  const through = finished ? last : today > reached ? today : reached;
 
-  const days = c.contributionCalendar.weeks
-    .flatMap((w) => w.contributionDays)
-    .filter((d) => d.date >= first && d.date <= through)
-    .map((d) => ({ day: d.date, count: d.contributionCount }));
+  const days = calendar.filter((d) => d.date <= through).map((d) => ({ day: d.date, count: d.contributionCount }));
   const perDay = new Map(days.map((d) => [d.day, d.count]));
 
   const longest = longestRun(perDay, first, through);

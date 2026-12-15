@@ -43,7 +43,7 @@ const MOTION = `
   .shine { animation: gc-shine 1.2s ease-in-out 0.4s both; }
   .live { transform-box: fill-box; transform-origin: center; animation: gc-live 2.4s ease-out 3s infinite; }
   @keyframes gc-ripple { 0%, 100% { transform: none; } 45% { transform: scale(1.3); } }
-  @keyframes gc-comet { from { stroke-dashoffset: 0.06; } to { stroke-dashoffset: -1; } }
+  @keyframes gc-comet { from { stroke-dashoffset: 0.06; } to { stroke-dashoffset: -1.1; } }
   @keyframes gc-bounce { 0%, 100% { transform: none; } 50% { transform: scaleY(1.1); } }
   @keyframes gc-shine { to { transform: translateX(var(--to)); } }
   @keyframes gc-live { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3.4); opacity: 0; } }
@@ -317,7 +317,7 @@ export function kit(t) {
   ${rules}${months}
   <path d="${d} L${at(days.length - 1).toFixed(1)} ${y + h} L${px} ${y + h} Z" fill="url(#spark)"/>
   <path d="${d}" class="chart-line" fill="none" stroke="${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>${
-    motion ? `\n  <path d="${d}" class="comet" pathLength="1" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.06 1" stroke-dashoffset="0.06"/>` : ""
+    motion ? `\n  <path d="${d}" class="comet" pathLength="1" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.06 2" stroke-dashoffset="0.06"/>` : ""
   }${live ? liveDot(at(days.length - 1), level(days.at(-1).count), color) : ""}`;
   }
 

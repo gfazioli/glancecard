@@ -46,7 +46,7 @@
   .shine { animation: gc-shine 1.2s ease-in-out 0.4s both; }
   .live { transform-box: fill-box; transform-origin: center; animation: gc-live 2.4s ease-out 3s infinite; }
   @keyframes gc-ripple { 0%, 100% { transform: none; } 45% { transform: scale(1.3); } }
-  @keyframes gc-comet { from { stroke-dashoffset: 0.06; } to { stroke-dashoffset: -1; } }
+  @keyframes gc-comet { from { stroke-dashoffset: 0.06; } to { stroke-dashoffset: -1.1; } }
   @keyframes gc-bounce { 0%, 100% { transform: none; } 50% { transform: scaleY(1.1); } }
   @keyframes gc-shine { to { transform: translateX(var(--to)); } }
   @keyframes gc-live { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3.4); opacity: 0; } }

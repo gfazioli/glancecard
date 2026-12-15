@@ -95,7 +95,8 @@ async function main() {
 
   const client = createClient({ token: token(), userAgent: `glancecard/${version}` });
   const timeZone = options["time-zone"] ?? (Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
-  if (options.json) return console.log(JSON.stringify(await yearOf(client, targets[0], { timeZone }), null, 1));
+  const sections = parseSections(options.sections);
+  if (options.json) return console.log(JSON.stringify(await yearOf(client, targets[0], { timeZone, stars: sections.includes("stars") }), null, 1));
 
   const { files, failures } = await renderCards({
     client,
@@ -105,7 +106,7 @@ async function main() {
     outDir: options.out ?? "glancecard",
     themes: parseThemes(options.theme),
     timeZone,
-    sections: parseSections(options.sections),
+    sections,
     calendar: parseCalendar(options.calendar),
     starsChart: parseStarsChart(options["stars-chart"]),
     maxCommits: parseCount(options["max-commits"], "--max-commits", 5000),
