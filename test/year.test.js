@@ -233,6 +233,15 @@ test("the year's fetch leaves private repositories and drafts out, and pages a b
   assert.equal(data.stars, null);
 });
 
+test("a release drafted before the year and published in it is counted from a later page", async () => {
+  // 100 releases of 2026 on the first page; on the second, one drafted on 20 December
+  // and published on 3 January, then older ones.
+  const late = { createdAt: "2025-12-20T10:00:00Z", publishedAt: "2026-01-03T10:00:00Z", isDraft: false };
+  const releases = [...daily(100, "2026-12-01T12:00:00Z").map((r) => ({ ...r, createdAt: "2025-12-28T00:00:00Z" })), late, ...daily(5, "2025-11-01T00:00:00Z")];
+  const data = await fetchYear(fakeClient([{ name: "r", releases }]), "someone", { year: 2026, stars: false, now: new Date("2026-12-15T10:00:00Z") });
+  assert.ok(data.releases.some((r) => r.publishedAt === late.publishedAt));
+});
+
 test("renderCards writes the year as year-<theme>.svg, and once it is over as that year's own file too", async () => {
   const render = (dir, now) => renderCards({ client: fakeClient([]), year: "someone", outDir: path.join(tmpdir(), `glancecard-year-${dir}-${process.pid}`), sections: ["hero"], timeZone: TZ, now: new Date(now) });
   const running = await render("running", "2026-12-15T10:00:00Z");
