@@ -103,6 +103,8 @@ async function main() {
   const repos = parseList(input("repos"));
   const profile = input("profile") || null;
   if (!repos.length && !profile) throw new Error("set repos, profile, or both");
+  const year = parseBool(input("year") || "false", "year");
+  if (year && !profile) throw new Error("year draws the profile's year: set profile too");
 
   const client = createClient({ token: input("token"), userAgent: `glancecard/${version}` });
   // Asked while the cards render, on a client of its own with a short budget
@@ -112,6 +114,7 @@ async function main() {
     client,
     repos,
     profile,
+    year: year ? profile : null,
     outDir,
     themes: parseThemes(input("theme")),
     timeZone: input("time-zone") || "UTC",

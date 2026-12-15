@@ -51,7 +51,7 @@ async function fetchRepos(client, login) {
 }
 
 /** `fn` over `items`, at most `limit` at a time, the results in order. */
-async function pool(items, limit, fn) {
+export async function pool(items, limit, fn) {
   const out = [];
   let next = 0;
   const worker = async () => {

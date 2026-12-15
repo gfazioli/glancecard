@@ -12,6 +12,10 @@ inputs:
   profile:
     description: A GitHub login to render a profile card for.
     required: false
+  year:
+    description: Render the profile's year in review too — year.svg for a README, and year-<YYYY>.svg kept as that year's — the current year from 1 December (so far, until it ends), the last one before. Needs profile.
+    required: false
+    default: "false"
   out-dir:
     description: Folder, relative to the workspace, the cards are written to.
     required: false
