@@ -563,9 +563,11 @@
         border-width: 0 2px 2px 0;
         transform: rotate(45deg);
       }
-      /* The text first and the card after it, the other way round from the cards'. */
-      .split.flip {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      /* The text first and the card after it, the other way round from the cards'; one column on a narrow screen, as every split. */
+      @media (min-width: 901px) {
+        .split.flip {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+        }
       }
       .split .snippet {
         margin-top: 28px;
