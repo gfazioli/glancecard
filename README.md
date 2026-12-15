@@ -162,7 +162,7 @@ A run that is behind the latest release says so in its summary, with the version
 |---|---|---|
 | `repos` | | Repositories, as `owner/name`, separated by newlines, commas or spaces. |
 | `profile` | | A login to render a profile card for. |
-| `year` | `false` | Render the profile's year in review too: `year.svg` and `year-<YYYY>.svg`. Needs `profile`. See [The year in review](#the-year-in-review). |
+| `year` | `false` | Render the profile's year in review too: `year.svg`, and once a year is over `year-<YYYY>.svg`. Needs `profile`. See [The year in review](#the-year-in-review). |
 | `out-dir` | `glancecard` | Folder the cards are written to, relative to the workspace. |
 | `theme` | `both` | `both` (`dark` and `light`), or looks, comma-separated: `dark`, `light`, `midnight`, `aurora`, `daylight`, `upside-down`, `hyperspace`, `bridge`, `nebula`, `halloween`, `christmas`, the light sides `aurora-light`, `upside-down-light`, `hyperspace-light`, `bridge-light`, `nebula-light`, `halloween-light`, `christmas-light`, and the terminal looks `phosphor-green`, `phosphor-amber`, `phosphor-white`, `phosphor-color`, `printout-green`, `printout-yellow`, `printout-white`, `printout-color`, and the Workbench, `workbench`. With one theme the file is `<name>.svg`, with several `<name>-<theme>.svg`. See [Looks](#looks). |
 | `time-zone` | `UTC` | IANA zone, such as `Europe/Rome`, for the commit calendar and rhythm. |
@@ -243,7 +243,7 @@ profile: your-login
 year: true
 ```
 
-`year-dark.svg` and `year-light.svg` (`year.svg` with one theme) always show the last year worth looking back on, so a README can point at them for good. `year-2026-dark.svg` and its light side are the same card under its year's name: they stop changing when the next December comes, one file a year to keep.
+`year-dark.svg` and `year-light.svg` (`year.svg` with one theme) always show the last year worth looking back on, so a README can point at them for good. Once a year is over, the same card is written under its year's name too, `year-2026-dark.svg` and its light side: they stop changing when the next December comes, one file a year to keep.
 
 Ten tiles (contributions, commits, pull requests, issues, reviews, releases, new repositories, stars earned, active days and the longest streak), the year's contributions as a chart or as GitHub's calendar (`calendar`), month by month, the repositories the commits went to and their languages, weighed by those commits. On a screen it moves for a few seconds as it loads: a light crosses the year, a bright dash runs along the chart or a wave along the calendar from January to December, the months lift one after the other; while the year is still on, a ring keeps widening from today. Every part is drawn at every instant, so a viewer that plays nothing shows the whole card. On paper and on the Workbench nothing moves, nor for a reader who asks for less motion. Like the profile card's, every number is public except the contributions, which GitHub counts for the token's viewer.
 

@@ -78,6 +78,15 @@ export function fileBases(repos) {
 export const fileNames = (base, themes) => (themes.length > 1 ? themes.map((t) => [t, `${base}-${t}.svg`]) : [[themes[0], `${base}.svg`]]);
 
 /**
+ * What the year-in-review card of `login` draws on `now`, in `timeZone`: the
+ * year `reviewYear` names, its star histories read through `stars`.
+ */
+export async function yearOf(client, login, { now = new Date(), timeZone = "UTC", stars = true } = {}) {
+  const year = reviewYear(clock(timeZone).day(now));
+  return yearModel(await fetchYear(client, login, { year, now, stars }), { now, timeZone });
+}
+
+/**
  * Renders a card per repository, plus the profile card when `profile` is set
  * and the year-in-review card of the login `year` names. A target that fails
  * is reported in `failures` and the others still render. `state` lists the
@@ -147,11 +156,9 @@ export async function renderCards({
     }
   }
 
-  let profileStars;
   if (profile) {
     try {
       const data = await fetchProfile(client, profile, { now, stars });
-      if (stars) profileStars = data.stars;
       const model = profileModel(data, { now, timeZone });
       const images = await loadImages(client, [model.user.avatarUrl], 160);
       for (const [theme, name] of fileNames("profile", themes)) {
@@ -163,21 +170,20 @@ export async function renderCards({
     }
   }
 
-  // The year in review, as `year.svg` for a README and as `year-<YYYY>.svg`,
-  // which stops changing once the review moves on to the next year.
+  // The year in review as `year.svg`, for a README; and once the year is
+  // over, as `year-<YYYY>.svg` too, which stops changing when the review
+  // moves on to the next one. The star histories the profile card has just
+  // read are answered again by the store without a request.
   if (year) {
     try {
-      const shown = reviewYear(clock(timeZone).day(now));
-      const starWeeks = year.toLowerCase() === profile?.toLowerCase() ? profileStars : undefined;
-      const data = await fetchYear(client, year, { year: shown, now, stars, starWeeks });
-      const model = yearModel(data, { now, timeZone });
+      const model = await yearOf(client, year, { now, timeZone, stars });
       const images = await loadImages(client, [model.user.avatarUrl], 160);
       for (const [theme, name] of fileNames("year", themes)) {
         const svg = renderYear(model, { theme: looks.get(theme), calendar, images });
         await write(name, svg);
-        await write(name.replace(/^year/, `year-${shown}`), svg);
+        if (model.finished) await write(name.replace(/^year/, `year-${model.year}`), svg);
       }
-      log(`@${year}: ${model.total} contributions in ${shown}${model.finished ? "" : " so far"}, ${model.releases.count} releases`);
+      log(`@${year}: ${model.total} contributions in ${model.year}${model.finished ? "" : " so far"}, ${model.releases.count} releases`);
     } catch (error) {
       failures.push({ target: `@${year}'s year`, error });
     }
