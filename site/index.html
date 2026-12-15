@@ -564,7 +564,7 @@
         transform: rotate(45deg);
       }
       /* The text first and the card after it, the other way round from the cards'; one column on a narrow screen, as every split. */
-      @media (min-width: 901px) {
+      @media not all and (max-width: 900px) {
         .split.flip {
           grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
         }
