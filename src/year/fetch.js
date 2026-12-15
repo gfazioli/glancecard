@@ -62,17 +62,19 @@ query($owner: String!, $name: String!, $releases: String) {
 /**
  * The public releases of a repository published from `since` on: its first
  * page of releases, newest first, and the next ones while a page still ends
- * in the year. GitHub orders them by when they were created, not published:
- * a draft created before the year and published in it is missed when it
- * sits on a later page.
+ * less than a month before `since`. GitHub orders them by when they were
+ * created, not published, and a release is often drafted days before it goes
+ * out; one drafted more than a month before the year and published in it is
+ * missed when it sits on a later page.
  */
 async function releasesSince(client, login, repo, since) {
+  const drafted = new Date(Date.parse(since) - 31 * DAY).toISOString();
   const out = [];
   let page = repo.releases;
   for (;;) {
     for (const r of page.nodes) if (!r.isDraft && r.publishedAt && r.publishedAt >= since) out.push(r.publishedAt);
     const last = page.nodes.at(-1);
-    if (!page.pageInfo.hasNextPage || !last || last.createdAt < since) return out;
+    if (!page.pageInfo.hasNextPage || !last || last.createdAt < drafted) return out;
     page = (await client.graphql(MORE_RELEASES_QUERY, { owner: login, name: repo.name, releases: page.pageInfo.endCursor })).repository.releases;
   }
 }
