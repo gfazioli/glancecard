@@ -39,7 +39,7 @@ const YAML = byHand.match(/```yaml\n([\s\S]*?)\n```/)[1];
 const EMBED = byHand.match(/```html\n([\s\S]*?)\n```/)[1];
 const RAW = "https://raw.githubusercontent.com/<login>/<login>/<default branch>/glancecard/";
 const CREDIT = `<sub>Made with <a href="https://github.com/gfazioli/glancecard">glancecard</a> · refreshed daily</sub>`;
-const STEP4 = (inner) => `4. Add my profile card to my profile README where it fits best (ask me if unsure), then commit and push:\n\n${inner}<br>\n   ${CREDIT}\n\n5.`;
+const STEP4 = (inner, what = "my profile card to my profile README where it fits best") => `4. Add ${what} (ask me if unsure), then commit and push:\n\n${inner}<br>\n   ${CREDIT}\n\n5.`;
 
 test("the editor knows the looks, and reads themes and names files as the action does", () => {
   assert.deepEqual(THEME_ORDER, THEME_NAMES);
@@ -328,4 +328,85 @@ test("the line under an embed says how often the card is refreshed", () => {
     assert.doesNotMatch(prompt(PROMPT, p) + embed(EMBED, p), /refreshed daily/);
   }
   assert.ok(embed(EMBED, plan()).endsWith("· refreshed daily</sub>"));
+});
+
+// ─── The year in review ───
+
+const YEAR_STEP4 = (inner) => STEP4(inner, "my profile card and my year in review to my profile README where they fit best");
+
+test("the year in review, untouched, writes nothing: off is the README's blocks", () => {
+  assert.equal(DEFAULT.year, false);
+  assert.equal(plan().year, null);
+  assert.deepEqual(plan({ year: false }), plan());
+  assert.throws(() => plan({ year: "yes" }), /year is true or false/);
+});
+
+test("the year in review, on: one more input, the profile card's check and embed gain the year's", () => {
+  const p = plan({ year: true });
+  assert.equal(p.year, "true");
+  assert.equal(workflow(YAML, p), YAML.replace("another-repo", "another-repo\n          year: true"));
+  const out = prompt(PROMPT, p);
+  assert.ok(out.includes("             time-zone: <zone>\n             year: true\n\n   Then make sure"));
+  assert.ok(out.includes("check that glancecard/profile-dark.svg and glancecard/year-dark.svg are now on the default branch."));
+  assert.ok(
+    out.includes(
+      YEAR_STEP4(`   <picture>
+     <source media="(prefers-color-scheme: dark)" srcset="glancecard/profile-dark.svg">
+     <img src="glancecard/profile-light.svg" width="880" alt="<login>'s GitHub activity">
+   </picture><br>
+   <picture>
+     <source media="(prefers-color-scheme: dark)" srcset="glancecard/year-dark.svg">
+     <img src="glancecard/year-light.svg" width="880" alt="<login>'s year in review">
+   </picture>`),
+    ),
+  );
+  // The repositories' pull requests are the repository cards' only.
+  assert.ok(out.includes(`with the same <picture> pointing at ${RAW}<name>-dark.svg and -light.svg, and the same line under it.`));
+  assert.equal(out.match(/glancecard\/year/g).length, 3, "the check and the year's <picture>, nowhere else");
+  assert.equal(
+    embed(EMBED, p),
+    `<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="glancecard/your-repo-dark.svg">
+  <img src="glancecard/your-repo-light.svg" width="880" alt="your-repo at a glance">
+</picture><br>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="glancecard/year-dark.svg">
+  <img src="glancecard/year-light.svg" width="880" alt="your-login's year in review">
+</picture><br>
+${CREDIT}`,
+  );
+});
+
+test("the year in review wears the looks the profile card wears, and its line goes first, as the action lists it", () => {
+  const p = plan({ dark: "nebula", calendar: "grid", year: true });
+  assert.equal(workflow(YAML, p), YAML.replace("another-repo", "another-repo\n          year: true\n          theme: nebula, nebula-light\n          calendar: grid"));
+  const out = prompt(PROMPT, p);
+  assert.ok(out.includes("             time-zone: <zone>\n             year: true\n             theme: nebula, nebula-light\n             calendar: grid\n\n"));
+  assert.ok(out.includes("check that glancecard/profile-nebula.svg and glancecard/year-nebula.svg are now"));
+  assert.ok(out.includes(`srcset="glancecard/year-nebula.svg">\n     <img src="glancecard/year-nebula-light.svg" width="880" alt="<login>'s year in review">`));
+  assert.ok(embed(EMBED, p).includes(`srcset="glancecard/year-nebula.svg">\n  <img src="glancecard/year-nebula-light.svg"`));
+  assert.ok(embed(EMBED, plan({ dark: "nebula", light: "daylight", year: true })).includes(`srcset="glancecard/year-nebula.svg">\n  <img src="glancecard/year-light.svg"`));
+
+  const one = plan({ mode: "one", look: "daylight", year: true, refresh: { often: "week", utcHour: 5, zone: null } });
+  const q = prompt(PROMPT, one);
+  assert.ok(q.includes("check that glancecard/profile.svg and glancecard/year.svg are now"));
+  assert.ok(
+    q.replace("· refreshed weekly", "· refreshed daily").includes(
+      YEAR_STEP4(`   <img src="glancecard/profile.svg" width="880" alt="<login>'s GitHub activity"><br>
+   <img src="glancecard/year.svg" width="880" alt="<login>'s year in review">`),
+    ),
+  );
+  assert.equal(q.match(/refreshed weekly/g).length, 1, "one line under both cards");
+  assert.equal(
+    embed(EMBED, one),
+    `<img src="glancecard/your-repo.svg" width="880" alt="your-repo at a glance"><br>\n<img src="glancecard/year.svg" width="880" alt="your-login's year in review"><br>\n${CREDIT.replace("daily", "weekly")}`,
+  );
+});
+
+test("the card beside the choices: the year in review's file and alt", () => {
+  assert.equal(previewFile(plan({ year: true }), "year", "dark"), "year-dark.svg");
+  assert.equal(previewFile(plan({ dark: "nebula", year: true }), "year", "light"), "year-nebula-light.svg");
+  assert.equal(previewFile(plan({ mode: "one", look: "bridge", year: true }), "year", "dark"), "year.svg");
+  assert.equal(previewAlt({ card: "year", look: "upside-down", calendar: "grid", stars: "bars" }), "The author's year in review in the Upside Down look, its year as a grid");
+  assert.equal(previewAlt({ card: "year", look: "midnight", calendar: "chart", stars: "steps", sections: ["hero"] }), "The author's year in review in the Midnight look, its year as a chart, without its stars");
 });

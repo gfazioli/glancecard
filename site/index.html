@@ -699,7 +699,8 @@
         gap: 10px;
       }
       .preview-bar[hidden],
-      .preview-bar .segmented[hidden] {
+      .preview-bar .segmented[hidden],
+      .segmented label[hidden] {
         display: none;
       }
       .preview-bar .segmented {
@@ -763,9 +764,12 @@
         outline: 2px solid var(--blue);
         outline-offset: 3px;
       }
+      /* As many equal parts as there are choices on offer: the year in
+         review is one of the cards only while it is chosen. */
       .segmented {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
         gap: 4px;
         padding: 4px;
         border-radius: 22px;
@@ -1822,7 +1826,7 @@
           <div data-scope>
             <p class="kicker" data-reveal="rise">Make it yours</p>
             <h2 id="looks-title" data-reveal="rise">Eighteen looks, and the year and the stars your way</h2>
-            <p class="section-lead" data-reveal="rise">Pick a look, how the year and the stars are drawn, what the repository card shows, and when the cards refresh. The card is drawn right here, by glancecard itself, from the author's data, and the workflow under it is the one to copy.</p>
+            <p class="section-lead" data-reveal="rise">Pick a look, how the year and the stars are drawn, what the repository card shows, whether the year in review comes too, and when the cards refresh. The card is drawn right here, by glancecard itself, from the author's data, and the workflow under it is the one to copy.</p>
           </div>
           <div class="maker" data-reveal="morph">
             <div class="editor" data-editor hidden>
@@ -1928,6 +1932,13 @@
                 <p class="editor-note">The header always stays, and one section at least. Left out of a side-by-side pair, rhythm and code or commits and releases, the other takes the full width. <code>stars</code> is the profile card's too: without it neither card reads the star history, the first run's costliest requests.</p>
               </fieldset>
               <fieldset>
+                <legend>The year in review</legend>
+                <div class="chips">
+                  <label class="pick"><input type="checkbox" name="editor-year" value="true" /><span class="chip">year</span></label>
+                </div>
+                <p class="editor-note">One more card, in the same look: from 1 December the year still running, so far, then the one just ended. Its stars are a tile, with no chart, and without <code>stars</code> the tile is the busiest day.</p>
+              </fieldset>
+              <fieldset>
                 <legend>Refresh</legend>
                 <div class="segmented">
                   <label><input type="radio" name="editor-often" value="day" checked /><span>Once a day</span></label>
@@ -1948,6 +1959,7 @@
                 <div class="segmented">
                   <label><input type="radio" name="preview-card" value="profile" checked /><span>Profile card</span></label>
                   <label><input type="radio" name="preview-card" value="repo" /><span>Repository card</span></label>
+                  <label data-preview-year hidden><input type="radio" name="preview-card" value="year" /><span>Year in review</span></label>
                 </div>
                 <div class="segmented" data-preview-side>
                   <label><input type="radio" name="preview-side" value="dark" checked /><span>Dark theme</span></label>

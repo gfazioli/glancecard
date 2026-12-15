@@ -12,7 +12,8 @@
 // <img data-card="…"> on the page then gets its card's real width and height,
 // so the page reserves the right room before the image arrives. It also
 // writes preview.js, the editor's card: glancecard's renderer and the data
-// it draws, the author's profile and octoscope's repository, in one module.
+// it draws, the author's profile and octoscope's repository, and the model of
+// the author's year, in one module.
 // `out` defaults to _site. A live build keeps the star histories it read in
 // .stars.json (the Pages workflow caches it between builds), so a rebuild
 // reads the newest weeks only.
@@ -110,17 +111,19 @@ export const PREVIEW_MODULES = [
   "src/profile/model.js",
   "src/profile/render.js",
   "src/repo/render.js",
+  "src/year/render.js",
 ];
 
 /**
  * preview.js: the renderer's modules as one, each in its own scope, its
  * imports read from the ones before it, and the data the editor's card is
- * drawn from. The modules import one way (`import { a, b as c } from
+ * drawn from; the year's as its model, since its data is three times the
+ * size (~1,300 releases the model only counts). The modules import one way (`import { a, b as c } from
  * "./x.js";`, on a line) and export one way (`export function` or `export
  * const`, at the start of a line): anything else stops the build, rather
  * than ship a card that draws wrong.
  */
-export function previewModule({ profileData, showcaseData, images }) {
+export function previewModule({ profileData, yearData, showcaseData, images }) {
   const parts = ["// Written by scripts/site.js: glancecard's renderer and the data the editor's card is drawn from.", "const modules = {};"];
   for (const file of PREVIEW_MODULES) {
     const names = [];
@@ -149,8 +152,9 @@ export function previewModule({ profileData, showcaseData, images }) {
     'export const { renderProfile } = modules["src/profile/render.js"];',
     'export const { repoModel } = modules["src/repo/model.js"];',
     'export const { renderRepo } = modules["src/repo/render.js"];',
+    'export const { renderYear } = modules["src/year/render.js"];',
     'export const { theme, LOOK_NAMES } = modules["src/theme.js"];',
-    `export const DATA = ${JSON.stringify({ timeZone: TZ, profile: profileData, repo: showcaseData, images })};`,
+    `export const DATA = ${JSON.stringify({ timeZone: TZ, profile: profileData, repo: showcaseData, year: yearModel(yearData, { timeZone: TZ }), images })};`,
   );
   return `${parts.join("\n")}\n`;
 }
