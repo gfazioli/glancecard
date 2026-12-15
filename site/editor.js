@@ -278,12 +278,14 @@ export function prompt(text, p) {
   const raw = "https://raw.githubusercontent.com/<login>/<login>/<default branch>/glancecard/";
   const pair = `with the same <picture> pointing at ${raw}<name>-dark.svg and -light.svg,`;
   const name = (look) => fileOf(p, "<name>", look);
+  // With the year above it too, the repositories' card is the profile card's embed, not both.
+  const same = p.year ? "the profile card's" : "the same";
   return swap(
     out,
     pair,
     p.embed.picture
-      ? `with the same <picture> pointing at ${raw}${name(p.embed.dark)} and ${name(p.embed.light).slice("<name>".length)},`
-      : `with the same <img> pointing at ${raw}${name(p.embed.look)},`,
+      ? `with ${same} <picture> pointing at ${raw}${name(p.embed.dark)} and ${name(p.embed.light).slice("<name>".length)},`
+      : `with ${same} <img> pointing at ${raw}${name(p.embed.look)},`,
   );
 }
 
@@ -304,6 +306,8 @@ const CARDS = {
   repo: { file: "your-repo", alt: "octoscope's repository card", from: "octoscope's card, as an example" },
   year: { file: "year", alt: "The author's year in review", from: "the author's year" },
 };
+/** A card by name; any other is the profile card, as it always was. */
+const cardOf = (card) => CARDS[card] ?? CARDS.profile;
 
 /** The look the card wears for a choice: its one look, or the dark one, or on the light side its light side or Daylight. */
 export function previewLook({ mode, dark, light = "own", look }, side) {
@@ -315,7 +319,7 @@ export function previewLook({ mode, dark, light = "own", look }, side) {
 /** The file the shown card is written to: the profile's, `your-repo`'s or the year's, for the reader's side or the one look. */
 export function previewFile(p, card, side) {
   const theme = p.embed.picture ? (side === "light" ? p.embed.light : p.embed.dark) : p.embed.look;
-  return fileOf(p, CARDS[card].file, theme);
+  return fileOf(p, cardOf(card).file, theme);
 }
 
 const named = (look) => look.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
@@ -330,7 +334,7 @@ const spoken = (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1)
 export function previewAlt({ card, look, calendar, stars, sections = SECTIONS }) {
   const starsAs = !sections.includes("stars") ? ", without its stars" : card === "year" ? "" : ` and its stars as ${stars}`;
   const only = card === "repo" && sections.length < SECTIONS.length ? `, showing ${spoken(sections)} only` : "";
-  return `${CARDS[card].alt} in the ${named(look)} look, its year as a ${calendar}${starsAs}${only}`;
+  return `${cardOf(card).alt} in the ${named(look)} look, its year as a ${calendar}${starsAs}${only}`;
 }
 
 // ─── The page ───
@@ -420,7 +424,7 @@ function wirePreview(doc) {
     if (note) {
       note.hidden = false;
       const reader = c.mode === "one" ? "every reader sees" : `readers on GitHub's ${c.side} theme see`;
-      note.textContent = `${c.file}: what ${reader}, drawn here from ${CARDS[c.card].from}.`;
+      note.textContent = `${c.file}: what ${reader}, drawn here from ${cardOf(c.card).from}.`;
     }
     if (!draw) return;
     const same = Object.keys(initial).every((k) => c[k] === initial[k]);
