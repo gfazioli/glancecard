@@ -307,7 +307,7 @@ const CARDS = {
   year: { file: "year", alt: "The author's year in review", from: "the author's year" },
 };
 /** A card by name; any other is the profile card, as it always was. */
-const cardOf = (card) => CARDS[card] ?? CARDS.profile;
+const cardOf = (card) => (Object.hasOwn(CARDS, card) ? CARDS[card] : CARDS.profile);
 
 /** The look the card wears for a choice: its one look, or the dark one, or on the light side its light side or Daylight. */
 export function previewLook({ mode, dark, light = "own", look }, side) {
@@ -611,13 +611,15 @@ function wire(doc) {
     }
     render(true);
   });
-  // A look already picked sends no change when it is clicked again, but the
-  // click still asks to see its side.
+  // A choice already picked sends no change when it is clicked again, but
+  // the click still asks to see it: a look its side, a stars chart a card
+  // that draws one.
   panel.addEventListener("click", (event) => {
     const t = event.target;
     const side = { "editor-dark": "dark", "editor-light": "light" }[t.name];
-    if (!side || pickedIn("preview-side") === side) return;
-    pick("preview-side", side);
+    if (side && pickedIn("preview-side") !== side) pick("preview-side", side);
+    else if (t.name === "editor-stars" && pickedIn("preview-card") === "year") pick("preview-card", "profile");
+    else return;
     render(true);
   });
   doc.querySelector("[data-preview-bar]")?.addEventListener("change", () => render(true));

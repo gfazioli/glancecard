@@ -412,5 +412,6 @@ test("the card beside the choices: the year in review's file and alt", () => {
   assert.equal(previewAlt({ card: "year", look: "midnight", calendar: "chart", stars: "steps", sections: ["hero"] }), "The author's year in review in the Midnight look, its year as a chart, without its stars");
   // Any other card is the profile card, as it was before there were three.
   assert.equal(previewFile(plan(), undefined, "dark"), "profile-dark.svg");
+  assert.equal(previewFile(plan(), "constructor", "dark"), "profile-dark.svg");
   assert.equal(previewAlt({ look: "midnight", calendar: "chart", stars: "steps" }), "The profile card in the Midnight look, its year as a chart and its stars as steps");
 });
