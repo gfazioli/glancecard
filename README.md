@@ -30,6 +30,7 @@ Daily SVG cards for your READMEs, rendered by GitHub Actions in your own reposit
 - **Nine looks**, after the ones of [FinderGit](https://findergit.app)'s Profile Card, for both cards: Midnight, Aurora and Daylight; Upside Down, Hyperspace, Bridge and Nebula; Halloween and Christmas in their season. `dark` and `light` are Midnight and Daylight, a pair of files for a `<picture>` that shows the one matching the reader's GitHub theme, and every other dark look has a **light side** of its own, such as `nebula-light`, for readers on GitHub's light theme.
 - **Eight looks for the terminal's own people**: **Phosphor**, the card on a 1970s–80s monitor (green, amber, white, or an 80s colour tube) behind scanlines, its glass glowing and its cursor blinking, the same on both GitHub themes; and **Printout**, the card off a line printer on fanfold paper (green-bar, yellow, white, or from a colour ribbon). Every letter monospaced.
 - **A Workbench for the 16-bit desktop's people**: the card as a late-1980s Workbench screen in its four colours, every panel a window with its gadgets and a pinstriped title bar, copper bars along the bottom, the same on both GitHub themes.
+- **A year in review**, one line in the workflow: the year's contributions, month by month, the repositories they went to, releases, stars earned and the longest streak; the year so far from 1 December, the finished one after, and one file a year to keep. On a screen it plays for a few seconds as it loads. See [The year in review](#the-year-in-review).
 - **Refreshed by your own workflow**, on your schedule, with the token GitHub Actions already gives every run. The cards are plain files committed to your repository.
 
 ## Set it up in one paste
@@ -161,6 +162,7 @@ A run that is behind the latest release says so in its summary, with the version
 |---|---|---|
 | `repos` | | Repositories, as `owner/name`, separated by newlines, commas or spaces. |
 | `profile` | | A login to render a profile card for. |
+| `year` | `false` | Render the profile's year in review too: `year.svg` and `year-<YYYY>.svg`. Needs `profile`. See [The year in review](#the-year-in-review). |
 | `out-dir` | `glancecard` | Folder the cards are written to, relative to the workspace. |
 | `theme` | `both` | `both` (`dark` and `light`), or looks, comma-separated: `dark`, `light`, `midnight`, `aurora`, `daylight`, `upside-down`, `hyperspace`, `bridge`, `nebula`, `halloween`, `christmas`, the light sides `aurora-light`, `upside-down-light`, `hyperspace-light`, `bridge-light`, `nebula-light`, `halloween-light`, `christmas-light`, and the terminal looks `phosphor-green`, `phosphor-amber`, `phosphor-white`, `phosphor-color`, `printout-green`, `printout-yellow`, `printout-white`, `printout-color`, and the Workbench, `workbench`. With one theme the file is `<name>.svg`, with several `<name>-<theme>.svg`. See [Looks](#looks). |
 | `time-zone` | `UTC` | IANA zone, such as `Europe/Rome`, for the commit calendar and rhythm. |
@@ -227,12 +229,34 @@ For the 16-bit home computer's people: the card as a Workbench screen of the lat
 theme: workbench
 ```
 
+## The year in review
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/gfazioli/gfazioli/master/glancecard/year-dark.svg">
+  <img src="https://raw.githubusercontent.com/gfazioli/gfazioli/master/glancecard/year-light.svg" width="880" alt="The author's year in review: ten tiles, the year's contributions, month by month, the repositories the commits went to and their languages.">
+</picture>
+
+From 1 December the year that is ending, so far; from 1 January the one just finished. One more line beside `profile`:
+
+```yaml
+profile: your-login
+year: true
+```
+
+`year-dark.svg` and `year-light.svg` (`year.svg` with one theme) always show the last year worth looking back on, so a README can point at them for good. `year-2026-dark.svg` and its light side are the same card under its year's name: they stop changing when the next December comes, one file a year to keep.
+
+Ten tiles (contributions, commits, pull requests, issues, reviews, releases, new repositories, stars earned, active days and the longest streak), the year's contributions as a chart or as GitHub's calendar (`calendar`), month by month, the repositories the commits went to and their languages, weighed by those commits. On a screen it moves for a few seconds as it loads: a light crosses the year, a bright dash runs along the chart or a wave along the calendar from January to December, the months lift one after the other; while the year is still on, a ring keeps widening from today. Every part is drawn at every instant, so a viewer that plays nothing shows the whole card. On paper and on the Workbench nothing moves, nor for a reader who asks for less motion. Like the profile card's, every number is public except the contributions, which GitHub counts for the token's viewer.
+
 ## Preview from a terminal
 
 ```sh
 npx glancecard repo your-login/your-repo --out cards
 npx glancecard profile your-login --out cards
+npx glancecard year your-login --out cards
+npx glancecard year your-login --json
 ```
+
+`year --json` prints what the year card draws, for a page or a film of your own.
 
 The token is read from `GITHUB_TOKEN`, then `GH_TOKEN`, then `gh auth token`. `--help` lists the options; they mirror the inputs above, and the time zone defaults to your machine's.
 

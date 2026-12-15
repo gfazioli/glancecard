@@ -6,9 +6,7 @@
 import { HALF, IW, kit, PAD, SECTION } from "../svg.js";
 import { THEMES } from "../theme.js";
 import { compact, esc, full, plural } from "../text.js";
-import { formatDay, MONTHS } from "../time.js";
-
-const LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"];
+import { formatDay } from "../time.js";
 
 export function renderProfile(m, { theme = THEMES.dark, images = {}, calendar = "chart", stars = true, starsChart = "steps" } = {}) {
   const k = kit(theme);
@@ -62,51 +60,8 @@ export function renderProfile(m, { theme = THEMES.dark, images = {}, calendar = 
   ${k.panelTitle(PAD, y, IW, "flame", A.contributions, "Contributions")}
   <text x="${PAD + 18}" y="${y + 52}" class="headline">${full(m.calendar.totalContributions)} contributions in the last year</text>`;
     if (calendar === "chart") return { h, svg: `${head}${k.yearChart(m.days, PAD + 18, y + 76, IW - 36, h - 76 - 38, A.contributions)}` };
-
-    const step = 14;
-    const cell = 11;
-    const weeks = m.calendar.weeks;
-    const gridW = weeks.length * step - (step - cell);
-    const labelW = 30;
-    const gx = PAD + (IW - gridW - labelW) / 2 + labelW;
-    const gy = y + 82;
-    const levels = theme.levels;
-    const fillOf = (level) => levels[Math.max(0, LEVELS.indexOf(level))];
-    const cells = weeks
-      .flatMap((week, wi) =>
-        week.contributionDays.map(
-          (d) => `<rect x="${gx + wi * step}" y="${gy + d.weekday * step}" width="${cell}" height="${cell}" rx="${theme.cell}" fill="${fillOf(d.contributionLevel)}"/>`,
-        ),
-      )
-      .join("");
-
-    // A month label sits over the first week that starts in that month; labels
-    // closer than three weeks apart would overlap, so the earlier one is dropped.
-    const marks = [];
-    weeks.forEach((week, wi) => {
-      const mo = Number(week.contributionDays[0].date.slice(5, 7)) - 1;
-      const prev = wi > 0 ? Number(weeks[wi - 1].contributionDays[0].date.slice(5, 7)) - 1 : -1;
-      if (mo !== prev) marks.push({ wi, mo });
-    });
-    const months = marks
-      .filter((mk, i) => !(marks[i + 1] && marks[i + 1].wi - mk.wi < 3))
-      .map((mk) => `<text x="${gx + mk.wi * step}" y="${gy - 8}" class="axis">${MONTHS[mk.mo]}</text>`)
-      .join("");
-    const days = [
-      [1, "Mon"],
-      [3, "Wed"],
-      [5, "Fri"],
-    ]
-      .map(([row, n]) => `<text x="${gx - 8}" y="${gy + row * step + 9}" class="axis" text-anchor="end">${n}</text>`)
-      .join("");
-    const lx = gx + gridW - levels.length * step - 30;
-    const legend = `
-  <text x="${lx - 8}" y="${y + h - 18}" class="axis" text-anchor="end">Less</text>
-  ${levels.map((f, i) => `<rect x="${lx + i * step}" y="${y + h - 27}" width="${cell}" height="${cell}" rx="${theme.cell}" fill="${f}"/>`).join("")}
-  <text x="${lx + levels.length * step + 5}" y="${y + h - 18}" class="axis">More</text>`;
-
     return { h, svg: `${head}
-  ${months}${days}${cells}${legend}` };
+  ${k.contributionGrid(m.calendar.weeks, y, h)}` };
   }
 
   // A language's place in the Languages panel: on a one-colour terminal its

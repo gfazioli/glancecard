@@ -37,7 +37,7 @@ export function mergeStars(histories: (StarWeeks | null)[]): StarWeeks | null;
 
 /** What a fetcher returns: GitHub's answers as plain JSON, for a model. */
 export interface CardData {
-  kind: "profile" | "repo";
+  kind: "profile" | "repo" | "year";
   fetchedAt: string;
   [field: string]: unknown;
 }
@@ -49,6 +49,13 @@ export function fetchRepo(
 ): Promise<CardData>;
 
 export function fetchProfile(client: Client, login: string, options?: { now?: Date; stars?: StarStore | boolean }): Promise<CardData>;
+
+/** A login's calendar `year`; `starWeeks` is a merged history already read (the profile card's), used in place of `stars`. */
+export function fetchYear(
+  client: Client,
+  login: string,
+  options: { year: number; now?: Date; stars?: StarStore | boolean; starWeeks?: StarWeeks | null },
+): Promise<CardData>;
 
 export interface StarHistory {
   points: { day: string; total: number }[];
@@ -147,6 +154,42 @@ export interface RepoModel {
 }
 
 export function profileModel(data: CardData, options?: { now?: Date; timeZone?: string }): ProfileModel;
+
+/** What the year-in-review card draws; its JSON is what `glancecard year <login> --json` prints. */
+export interface YearModel {
+  user: { login: string; name: string | null; createdAt: string; avatarUrl: string };
+  year: number;
+  today: string;
+  /** Whether the year is over; until then the card says "so far". */
+  finished: boolean;
+  /** The last day counted: 31 December, or today while the year runs. */
+  through: string;
+  elapsed: number;
+  weeks: { contributionDays: { date: string; weekday: number; contributionCount: number; contributionLevel: string }[] }[];
+  days: { day: string; count: number }[];
+  total: number;
+  commits: number;
+  prs: number;
+  issues: number;
+  reviews: number;
+  newRepos: number;
+  contributedRepos: number;
+  activeDays: number;
+  longest: { days: number; from: string; to: string } | null;
+  busiestDay: { day: string; count: number } | null;
+  busiestMonth: { month: number; count: number } | null;
+  busiestWeekday: { weekday: number; count: number } | null;
+  months: { month: number; count: number; future: boolean }[];
+  releases: { count: number; repos: number };
+  /** Stars earned in the year, or null when the star histories were left out. */
+  stars: number | null;
+  topRepos: { name: string; owner: string; label: string; primaryLanguage: { name: string; color: string | null } | null; commits: number }[];
+  languages: { name: string; color: string; count: number }[];
+}
+
+/** The year a review shows on `day` (YYYY-MM-DD): the current one from 1 December, the last one before. */
+export function reviewYear(day: string): number;
+export function yearModel(data: CardData, options?: { now?: Date; timeZone?: string }): YearModel;
 export function repoModel(data: CardData, options?: { now?: Date; timeZone?: string }): RepoModel;
 
 /** Everything a renderer draws with, for one look. */
@@ -174,6 +217,8 @@ export function renderProfile(
   options?: { theme?: Theme; images?: Record<string, string>; calendar?: string; stars?: boolean; starsChart?: string },
 ): string;
 
+export function renderYear(model: YearModel, options?: { theme?: Theme; images?: Record<string, string>; calendar?: string }): string;
+
 /** The file name of each repository's cards: its name, or owner-name where another in the list shares it. */
 export function fileBases(repos: string[]): Map<string, string>;
 export function fileNames(base: string, themes: string[]): [string, string][];
@@ -183,6 +228,8 @@ export function renderCards(options: {
   client: Client;
   repos?: string[];
   profile?: string | null;
+  /** A login whose year in review is drawn too, as year.svg and year-<YYYY>.svg. */
+  year?: string | null;
   outDir?: string;
   themes?: string[];
   timeZone?: string;

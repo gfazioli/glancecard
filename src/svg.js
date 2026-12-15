@@ -23,6 +23,32 @@ const CREDIT_TEXT = "Created with glancecard by Undolog · gfazioli.github.io/gl
 /** How a year of days is drawn: a line of daily counts, or GitHub's calendar of squares. */
 export const CALENDARS = ["chart", "grid"];
 
+/** GitHub's contribution levels, the calendar's shades in order. */
+const LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"];
+
+/**
+ * A card's motion, in CSS alone, played once as it loads: `ripple` swells a
+ * week of the calendar (`.wk`, its delay in `--d`), `comet` runs a bright
+ * dash along a line (`pathLength="1"`), `bounce` lifts a bar from its foot,
+ * `shine` sweeps a light across a figure (as far as `--to`); and `live`, a
+ * ring that keeps widening from the day the card was drawn on, for as long
+ * as it is shown. Each starts and ends where the part is drawn, so a reader
+ * who catches the card at any instant, in a viewer that plays nothing or
+ * with less motion asked for, sees all of it.
+ */
+export const MOTION = `
+  .wk > rect { transform-box: fill-box; transform-origin: center; animation: gc-ripple 0.5s ease-in-out var(--d) both; }
+  .comet { animation: gc-comet 2.6s ease-in-out 0.2s both; }
+  .bounce { transform-box: fill-box; transform-origin: 50% 100%; animation: gc-bounce 0.7s ease-in-out both; }
+  .shine { animation: gc-shine 1.2s ease-in-out 0.4s both; }
+  .live { transform-box: fill-box; transform-origin: center; animation: gc-live 2.4s ease-out 3s infinite; }
+  @keyframes gc-ripple { 0%, 100% { transform: none; } 45% { transform: scale(1.3); } }
+  @keyframes gc-comet { from { stroke-dashoffset: 0.06; } to { stroke-dashoffset: -1; } }
+  @keyframes gc-bounce { 0%, 100% { transform: none; } 50% { transform: scaleY(1.1); } }
+  @keyframes gc-shine { to { transform: translateX(var(--to)); } }
+  @keyframes gc-live { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3.4); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .wk > rect, .comet, .bounce, .shine, .live { animation: none; } }`;
+
 /**
  * How the stars are drawn: their running total exactly, flat between the
  * days they came on (steps), as a soft line through it (smooth), or the new
@@ -248,9 +274,11 @@ export function kit(t) {
    * A year of `days` ({ day, count }, oldest first) as a smooth line over its
    * area: the counts on a left axis with a rule at every step, and each month
    * named over its days, from a dashed rule at its first. The plot fills
-   * x…x+w and y…y+h; the month names hang 18 px below it.
+   * x…x+w and y…y+h; the month names hang 18 px below it. With `comet` a
+   * bright dash runs along the line once, and with `live` its last day is a
+   * dot with a ring widening from it (`MOTION`).
    */
-  function yearChart(days, x, y, w, h, color) {
+  function yearChart(days, x, y, w, h, color, { comet = false, live = false } = {}) {
     const { step, top } = ticks(Math.max(0, ...days.map((d) => d.count)));
     const values = Array.from({ length: top / step + 1 }, (_, i) => i * step);
     const labelW = Math.max(...values.map((v) => tw(compact(v), 10))) + 8;
@@ -288,8 +316,73 @@ export function kit(t) {
     return `
   ${rules}${months}
   <path d="${d} L${at(days.length - 1).toFixed(1)} ${y + h} L${px} ${y + h} Z" fill="url(#spark)"/>
-  <path d="${d}" class="chart-line" fill="none" stroke="${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>`;
+  <path d="${d}" class="chart-line" fill="none" stroke="${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>${
+    comet ? `\n  <path d="${d}" class="comet" pathLength="1" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.06 1" stroke-dashoffset="0.06"/>` : ""
+  }${live ? liveDot(at(days.length - 1), level(days.at(-1).count), color) : ""}`;
   }
+
+  /**
+   * GitHub's calendar of squares for `weeks` (a contributionCalendar's), in a
+   * full-width panel at `y` that is `h` tall: the month names over it, Mon,
+   * Wed and Fri beside it, the Less–More legend in its bottom right. Days
+   * after `until` are left out; with `ripple` the weeks swell one after the
+   * other, January to December, and with `live` a ring widens from `until`'s
+   * square (`MOTION`).
+   */
+  function contributionGrid(weeks, y, h, { until = null, ripple = false, live = false } = {}) {
+    const step = 14;
+    const cell = 11;
+    const gridW = weeks.length * step - (step - cell);
+    const labelW = 30;
+    const gx = PAD + (IW - gridW - labelW) / 2 + labelW;
+    const gy = y + 82;
+    const levels = t.levels;
+    const fillOf = (level) => levels[Math.max(0, LEVELS.indexOf(level))];
+    const cells = weeks
+      .map((week, wi) => {
+        const days = week.contributionDays
+          .filter((d) => !until || d.date <= until)
+          .map((d) => `<rect x="${gx + wi * step}" y="${gy + d.weekday * step}" width="${cell}" height="${cell}" rx="${t.cell}" fill="${fillOf(d.contributionLevel)}"/>`)
+          .join("");
+        return ripple && days ? `<g class="wk" style="--d: ${wi * 28}ms">${days}</g>` : days;
+      })
+      .join("");
+    const wi = weeks.findIndex((w) => w.contributionDays.some((d) => d.date === until));
+    const last = wi < 0 ? null : weeks[wi].contributionDays.find((d) => d.date === until);
+    const ring = live && last ? liveDot(gx + wi * step + cell / 2, gy + last.weekday * step + cell / 2, t.accent.contributions, false) : "";
+
+    // A month label sits over the first week that starts in that month; labels
+    // closer than three weeks apart would overlap, so the earlier one is dropped.
+    const marks = [];
+    weeks.forEach((week, wi) => {
+      const mo = Number(week.contributionDays[0].date.slice(5, 7)) - 1;
+      const prev = wi > 0 ? Number(weeks[wi - 1].contributionDays[0].date.slice(5, 7)) - 1 : -1;
+      if (mo !== prev) marks.push({ wi, mo });
+    });
+    const months = marks
+      .filter((mk, i) => !(marks[i + 1] && marks[i + 1].wi - mk.wi < 3))
+      .map((mk) => `<text x="${gx + mk.wi * step}" y="${gy - 8}" class="axis">${MONTHS[mk.mo]}</text>`)
+      .join("");
+    const days = [
+      [1, "Mon"],
+      [3, "Wed"],
+      [5, "Fri"],
+    ]
+      .map(([row, n]) => `<text x="${gx - 8}" y="${gy + row * step + 9}" class="axis" text-anchor="end">${n}</text>`)
+      .join("");
+    const lx = gx + gridW - levels.length * step - 30;
+    const legend = `
+  <text x="${lx - 8}" y="${y + h - 18}" class="axis" text-anchor="end">Less</text>
+  ${levels.map((f, i) => `<rect x="${lx + i * step}" y="${y + h - 27}" width="${cell}" height="${cell}" rx="${t.cell}" fill="${f}"/>`).join("")}
+  <text x="${lx + levels.length * step + 5}" y="${y + h - 18}" class="axis">More</text>`;
+    return `${months}${days}${cells}${ring}${legend}`;
+  }
+
+  /** The `live` ring at cx, cy, around a dot of its own unless `dot` is false. */
+  const liveDot = (cx, cy, color, dot = true) => {
+    const at = `cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}"`;
+    return `${dot ? `\n  <circle ${at} r="3.5" fill="${color}"/>` : ""}\n  <circle ${at} r="5" class="live" fill="none" stroke="${color}" stroke-width="1.5"/>`;
+  };
 
   /**
    * A running total over time (`points` of { day, total }, oldest first),
@@ -672,7 +765,7 @@ ${foot}</g>`,
    * shows a README's SVG as an image, where the link is inert: the address
    * is written out to be read.
    */
-  function frame({ height: content, title, desc, defs = "", body, contentTop = PAD, ledge = PAD, prompt = null }) {
+  function frame({ height: content, title, desc, defs = "", css = "", body, contentTop = PAD, ledge = PAD, prompt = null }) {
     const height = content + CREDIT;
     const credit = `
   <a href="${SITE}"><text x="${W - PAD - 2}" y="${content - PAD - t.bottomBand + CREDIT - 6}" class="credit" text-anchor="end">${CREDIT_TEXT}</text></a>`;
@@ -708,7 +801,7 @@ ${lit}${decor.behind ? `\n<g aria-hidden="true">${decor.behind}</g>` : ""}
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${height}" viewBox="0 0 ${W} ${height}" role="img" aria-labelledby="t d">
 <title id="t">${esc(title)}</title>
 <desc id="d">${esc(desc)}</desc>
-<style>${styles(t)}${layers.css}
+<style>${styles(t)}${layers.css}${css}
 </style>
 <defs>
   <clipPath id="card"><rect width="${W}" height="${height}" rx="${t.paper || B ? 4 : 18}"/></clipPath>
@@ -764,5 +857,5 @@ ${layers.body(body + credit)}${decor.front ? `\n<g clip-path="url(#card)" aria-h
     return { svg, h: Math.ceil(items.length / cols) * (h + GAP) - GAP };
   }
 
-  return { t, icon, panel, box, panelTitle, disp, shrink, pill, flow, sparkline, yearChart, growthChart, starsPanel, starsFill, avatar, frame, tileGradients, tiles, textWidth: tw, fit: fitT, wrap: wrapT };
+  return { t, icon, panel, box, panelTitle, disp, shrink, pill, flow, sparkline, yearChart, contributionGrid, growthChart, starsPanel, starsFill, avatar, frame, tileGradients, tiles, textWidth: tw, fit: fitT, wrap: wrapT };
 }

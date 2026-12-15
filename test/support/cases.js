@@ -8,6 +8,8 @@ import { renderProfile } from "../../src/profile/render.js";
 import { repoModel } from "../../src/repo/model.js";
 import { renderRepo } from "../../src/repo/render.js";
 import { resolveLook, theme as lookTheme } from "../../src/theme.js";
+import { yearModel } from "../../src/year/model.js";
+import { renderYear } from "../../src/year/render.js";
 
 const TZ = "Europe/Rome";
 
@@ -40,6 +42,14 @@ export const CASES = [
   { name: "octoscope-printout-color", fixture: "octoscope", theme: "printout-color" },
   { name: "octoscope-workbench", fixture: "octoscope", theme: "workbench" },
   { name: "profile-gfazioli-workbench-grid", fixture: "profile-gfazioli", theme: "workbench", calendar: "grid" },
+  // The year was recorded on 15 December, so far; `now` reads it once it is over.
+  { name: "year-gfazioli-dark", fixture: "year-gfazioli", theme: "dark" },
+  { name: "year-gfazioli-light", fixture: "year-gfazioli", theme: "light" },
+  { name: "year-gfazioli-grid-aurora", fixture: "year-gfazioli", theme: "aurora", calendar: "grid" },
+  { name: "year-gfazioli-finished-dark", fixture: "year-gfazioli", theme: "dark", now: "2027-01-05T09:00:00Z" },
+  { name: "year-gfazioli-phosphor-amber", fixture: "year-gfazioli", theme: "phosphor-amber" },
+  { name: "year-gfazioli-printout-white-grid", fixture: "year-gfazioli", theme: "printout-white", calendar: "grid" },
+  { name: "year-gfazioli-workbench", fixture: "year-gfazioli", theme: "workbench" },
 ];
 
 export function renderCase(c) {
@@ -48,6 +58,7 @@ export function renderCase(c) {
   const calendar = c.calendar ?? "chart";
   const starsChart = c.starsChart ?? "steps";
   if (data.kind === "profile") return renderProfile(profileModel(data, { timeZone: TZ }), { theme, calendar, starsChart });
+  if (data.kind === "year") return renderYear(yearModel(data, { timeZone: TZ, ...(c.now && { now: new Date(c.now) }) }), { theme, calendar });
   return renderRepo(repoModel(data, { timeZone: TZ }), { theme, calendar, starsChart, ...(c.sections && { sections: c.sections }) });
 }
 

@@ -15,6 +15,9 @@ import { starStore } from "./stars.js";
 import { CALENDARS, STARS_CHARTS } from "./svg.js";
 import { resolveLook, theme as lookTheme, THEME_NAMES } from "./theme.js";
 import { clock } from "./time.js";
+import { fetchYear } from "./year/fetch.js";
+import { reviewYear, yearModel } from "./year/model.js";
+import { renderYear } from "./year/render.js";
 
 /** The file in the cards' folder the star histories are kept in. */
 export const STARS_FILE = ".stars.json";
@@ -75,15 +78,17 @@ export function fileBases(repos) {
 export const fileNames = (base, themes) => (themes.length > 1 ? themes.map((t) => [t, `${base}-${t}.svg`]) : [[themes[0], `${base}.svg`]]);
 
 /**
- * Renders a card per repository, plus the profile card when `profile` is set.
- * A target that fails is reported in `failures` and the others still render.
- * `state` lists the files kept for the next run (the star histories), to be
- * committed with the cards.
+ * Renders a card per repository, plus the profile card when `profile` is set
+ * and the year-in-review card of the login `year` names. A target that fails
+ * is reported in `failures` and the others still render. `state` lists the
+ * files kept for the next run (the star histories), to be committed with the
+ * cards.
  */
 export async function renderCards({
   client,
   repos = [],
   profile = null,
+  year = null,
   outDir = "glancecard",
   themes = ["dark", "light"],
   timeZone = "UTC",
@@ -142,9 +147,11 @@ export async function renderCards({
     }
   }
 
+  let profileStars;
   if (profile) {
     try {
       const data = await fetchProfile(client, profile, { now, stars });
+      if (stars) profileStars = data.stars;
       const model = profileModel(data, { now, timeZone });
       const images = await loadImages(client, [model.user.avatarUrl], 160);
       for (const [theme, name] of fileNames("profile", themes)) {
@@ -153,6 +160,26 @@ export async function renderCards({
       log(`@${profile}: ${model.calendar.totalContributions} contributions in the last year, ${model.stars} stars`);
     } catch (error) {
       failures.push({ target: `@${profile}`, error });
+    }
+  }
+
+  // The year in review, as `year.svg` for a README and as `year-<YYYY>.svg`,
+  // which stops changing once the review moves on to the next year.
+  if (year) {
+    try {
+      const shown = reviewYear(clock(timeZone).day(now));
+      const starWeeks = year.toLowerCase() === profile?.toLowerCase() ? profileStars : undefined;
+      const data = await fetchYear(client, year, { year: shown, now, stars, starWeeks });
+      const model = yearModel(data, { now, timeZone });
+      const images = await loadImages(client, [model.user.avatarUrl], 160);
+      for (const [theme, name] of fileNames("year", themes)) {
+        const svg = renderYear(model, { theme: looks.get(theme), calendar, images });
+        await write(name, svg);
+        await write(name.replace(/^year/, `year-${shown}`), svg);
+      }
+      log(`@${year}: ${model.total} contributions in ${shown}${model.finished ? "" : " so far"}, ${model.releases.count} releases`);
+    } catch (error) {
+      failures.push({ target: `@${year}'s year`, error });
     }
   }
   const state = stars ? [await stars.save()] : [];

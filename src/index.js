@@ -21,3 +21,6 @@ export { CALENDARS, STARS_CHARTS } from "./svg.js";
 export { LOOK_NAMES, THEME_NAMES, inSeason, lightOf, resolveLook, theme } from "./theme.js";
 export { fileBases, fileNames, renderCards } from "./run.js";
 export { clock } from "./time.js";
+export { fetchYear } from "./year/fetch.js";
+export { reviewYear, yearModel } from "./year/model.js";
+export { renderYear } from "./year/render.js";
