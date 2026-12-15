@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 — 2026-12-15
+
+**Your year in review, one choice away in the editor.**
+
+- One more choice in the site's setup editor, the year in review, off by default: an untouched editor writes the same workflow, prompt and embed as 1.1.0. Turned on, the workflow gains `year: true`; the one-paste prompt asks to add the year card after the profile card in your profile README, in the same looks, and checks that both cards were drawn; the *Show a card* embed shows the year card after the repository card. The preview turns to the year card, and since the year card draws no stars chart, picking one turns the preview to the profile card.
+- The same choice is in the library: `Choice` and `Plan` in `glancecard/setup` take `year`, and `previewFile` and `previewAlt` know the year card. Code written for 1.1.0 keeps working as it did.
+- Every card is drawn exactly as in 1.1.0.
+
 ## 1.1.0 — 2026-12-15
 
 **Your year on GitHub, at a glance.**
