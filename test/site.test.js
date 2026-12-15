@@ -125,6 +125,8 @@ test("the editor's choices are radio groups, each with one choice made", async (
 test("the year in review is one checkbox, off, and its card in the preview waits for it", () => {
   assert.deepEqual([...index.matchAll(/<input type="checkbox" name="editor-year"[^>]*>/g)].map((m) => m[0]), ['<input type="checkbox" name="editor-year" value="true" />']);
   assert.match(index, /<label data-preview-year hidden><input type="radio" name="preview-card" value="year" \/>/);
+  // A segmented label is inline-flex, which outranks the browser's own [hidden].
+  assert.match(index, /\.segmented label\[hidden\] \{\s*display: none;/);
 });
 
 test("a light look's chip wears the swatch the editor gives it", async () => {
