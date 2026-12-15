@@ -62,7 +62,9 @@ query($owner: String!, $name: String!, $releases: String) {
 /**
  * The public releases of a repository published from `since` on: its first
  * page of releases, newest first, and the next ones while a page still ends
- * in the year.
+ * in the year. GitHub orders them by when they were created, not published:
+ * a draft created before the year and published in it is missed when it
+ * sits on a later page.
  */
 async function releasesSince(client, login, repo, since) {
   const out = [];
