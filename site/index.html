@@ -563,6 +563,13 @@
         border-width: 0 2px 2px 0;
         transform: rotate(45deg);
       }
+      /* The text first and the card after it, the other way round from the cards'. */
+      .split.flip {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      }
+      .split .snippet {
+        margin-top: 28px;
+      }
       .aside {
         margin-top: 32px;
         padding: 20px 22px;
@@ -1723,6 +1730,7 @@
         </a>
         <nav class="nav-links" aria-label="Sections">
           <a href="#cards">Cards</a>
+          <a href="#year">Your year</a>
           <a href="#looks">Try it</a>
           <a href="#how">How it works</a>
           <a href="#raycast">Raycast</a>
@@ -1779,6 +1787,30 @@
               <li data-reveal="rise" style="--reveal-delay: 360ms"><b>The latest commits and releases</b>, with their cadence, and who contributed.</li>
             </ul>
             <p class="aside" data-reveal="rise" style="--reveal-delay: 420ms"><b>And one for you.</b> The profile card shows your followers, stars, pull requests, issues and commits, a year of contributions as a chart or as GitHub's calendar, every star your public repositories ever got, your most starred repositories and their languages.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="year" aria-labelledby="year-title">
+        <div class="wrap split flip">
+          <div data-scope>
+            <p class="kicker" data-reveal="rise">The year in review</p>
+            <h2 id="year-title" data-reveal="rise">Your year, at a glance</h2>
+            <p class="section-lead" data-reveal="rise">One more line in the workflow and your README looks back on the year: from 1 December the one still running, so far, then the one just ended, until the next December comes.</p>
+            <ul class="ticks">
+              <li data-reveal="rise" style="--reveal-delay: 60ms"><b>Ten tiles:</b> contributions, commits, pull requests, issues, reviews, releases, new repositories, stars earned, active days and the longest streak.</li>
+              <li data-reveal="rise" style="--reveal-delay: 120ms"><b>The whole year</b> as a chart or as GitHub's calendar, then month by month, the busiest marked.</li>
+              <li data-reveal="rise" style="--reveal-delay: 180ms"><b>Where it went:</b> the repositories your commits went to, and their languages, weighed by those commits.</li>
+              <li data-reveal="rise" style="--reveal-delay: 240ms"><b>A few seconds of motion</b> as it loads, drawn in the card itself, so it plays in a README; nothing is missing while it does, and on paper nothing moves.</li>
+              <li data-reveal="rise" style="--reveal-delay: 300ms"><b>One file a year to keep:</b> once a year is over, its card is saved as <code>year-2026.svg</code> too.</li>
+            </ul>
+            <pre class="snippet" data-reveal="rise" style="--reveal-delay: 360ms"><code>- uses: gfazioli/glancecard@v1
+  with:
+    profile: your-login
+    year: true</code></pre>
+          </div>
+          <div class="crop" data-reveal="morph">
+            <img data-card="year-midnight" src="cards/year-midnight.svg" width="880" height="1042" alt="The author's year in review: ten tiles from contributions to the longest streak, the year's contributions as a chart, month by month, the top repositories by commits and their languages" loading="lazy" decoding="async" />
           </div>
         </div>
       </section>

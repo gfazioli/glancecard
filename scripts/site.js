@@ -7,7 +7,8 @@
 //
 // The build copies site/ and renders the cards: the author's profile card in
 // every look, its year as a chart and as a grid (the README's Looks table
-// shows them from here), and glancecard's own repository card. Each
+// shows them from here), the author's year in review, and glancecard's own
+// repository card. Each
 // <img data-card="…"> on the page then gets its card's real width and height,
 // so the page reserves the right room before the image arrives. It also
 // writes preview.js, the editor's card: glancecard's renderer and the data
@@ -32,6 +33,10 @@ import { repoModel } from "../src/repo/model.js";
 import { renderRepo } from "../src/repo/render.js";
 import { starStore } from "../src/stars.js";
 import { LOOK_NAMES, theme } from "../src/theme.js";
+import { clock } from "../src/time.js";
+import { fetchYear } from "../src/year/fetch.js";
+import { reviewYear, yearModel } from "../src/year/model.js";
+import { renderYear } from "../src/year/render.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LOGIN = "gfazioli";
@@ -53,18 +58,19 @@ function token() {
 }
 
 /**
- * What the site draws from: the author's profile, glancecard's repository,
- * octoscope's for the editor's card, and their avatars as data URIs; or the
- * test fixtures, without avatars.
+ * What the site draws from: the author's profile and year, glancecard's
+ * repository, octoscope's for the editor's card, and their avatars as data
+ * URIs; or the test fixtures, without avatars.
  */
 export async function loadSiteData({ fixtures = false, now = new Date() } = {}) {
-  if (fixtures) return { profileData: fixture("profile-gfazioli"), repoData: fixture("glancecard"), showcaseData: fixture("octoscope"), images: {} };
+  if (fixtures) return { profileData: fixture("profile-gfazioli"), yearData: fixture("year-gfazioli"), repoData: fixture("glancecard"), showcaseData: fixture("octoscope"), images: {} };
   const client = createClient({ token: token(), userAgent: "glancecard-site" });
   const stars = starStore({ file: path.join(ROOT, ".stars.json"), now });
   await stars.load();
   // The profile first: it reads every repository's stars, the cards after it find them kept.
   const profileData = await fetchProfile(client, LOGIN, { now, stars });
-  const [repoData, showcaseData] = await Promise.all([
+  const [yearData, repoData, showcaseData] = await Promise.all([
+    fetchYear(client, LOGIN, { year: reviewYear(clock(TZ).day(now)), now, stars }),
     fetchRepo(client, REPO, { now, timeZone: TZ, stars }),
     fetchRepo(client, SHOWCASE, { now, timeZone: TZ, stars }),
   ]);
@@ -73,11 +79,11 @@ export async function loadSiteData({ fixtures = false, now = new Date() } = {}) 
     ...(await loadImages(client, [profileData.user.avatarUrl], 160)),
     ...(await loadImages(client, [...repoData.contributors.list, ...showcaseData.contributors.list].map((c) => c.avatarUrl), 56)),
   };
-  return { profileData, repoData, showcaseData, images };
+  return { profileData, yearData, repoData, showcaseData, images };
 }
 
 /** The cards the build writes, by the name an <img data-card> carries. */
-export function renderSiteCards({ profileData, repoData, images }) {
+export function renderSiteCards({ profileData, yearData, repoData, images }) {
   const profile = profileModel(profileData, { timeZone: TZ });
   const repo = repoModel(repoData, { timeZone: TZ });
   const cards = {};
@@ -87,6 +93,7 @@ export function renderSiteCards({ profileData, repoData, images }) {
     cards[`profile-${look}`] = renderProfile(profile, { theme: theme(look), images });
     cards[`profile-${look}-grid`] = renderProfile(profile, { theme: theme(look), images, calendar: "grid" });
   }
+  cards["year-midnight"] = renderYear(yearModel(yearData, { timeZone: TZ }), { theme: theme("midnight"), images });
   cards["repo-midnight"] = renderRepo(repo, { theme: theme("midnight"), images });
   return cards;
 }
