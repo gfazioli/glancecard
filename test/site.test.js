@@ -114,12 +114,17 @@ test("the editor's choices are radio groups, each with one choice made", async (
   assert.deepEqual(values("editor-calendar"), ["chart", "grid"]);
   assert.deepEqual(values("editor-stars"), ["steps", "smooth", "bars"]);
   assert.deepEqual(values("editor-often"), ["day", "week"]);
-  assert.deepEqual(values("preview-card"), ["profile", "repo"]);
+  assert.deepEqual(values("preview-card"), ["profile", "repo", "year"]);
   assert.deepEqual(values("preview-side"), ["dark", "light"]);
   for (const [name, choice] of [["editor-mode", "follow"], ["editor-dark", "midnight"], ["editor-light", "own"], ["editor-look", "midnight"], ["editor-calendar", "chart"], ["editor-stars", "steps"], ["editor-often", "day"], ["preview-card", "profile"], ["preview-side", "dark"]]) {
     assert.deepEqual(checked(name), [choice], `${name} starts on ${choice}`);
   }
   assert.match(index, /<fieldset data-editor-when="one" hidden>/, "the one-look group waits for its mode");
+});
+
+test("the year in review is one checkbox, off, and its card in the preview waits for it", () => {
+  assert.deepEqual([...index.matchAll(/<input type="checkbox" name="editor-year"[^>]*>/g)].map((m) => m[0]), ['<input type="checkbox" name="editor-year" value="true" />']);
+  assert.match(index, /<label data-preview-year hidden><input type="radio" name="preview-card" value="year" \/>/);
 });
 
 test("a light look's chip wears the swatch the editor gives it", async () => {
@@ -197,6 +202,20 @@ test("the editor's card is glancecard's own renderer: the same data draws the sa
     assert.equal(m.renderProfile(profile[0], o(m.theme)), renderProfile(profile[1], o(theme)), `profile ${look} ${calendar} ${starsChart}`);
     assert.equal(m.renderRepo(repo[0], o(m.theme)), renderRepo(repo[1], o(theme)), `repository ${look} ${calendar} ${starsChart}`);
   }
+  // The year in review comes as its model, which draws what the year's data draws, and, emptied of its
+  // stars as the page does without the stars section, what the action draws when it reads none.
+  const { yearModel } = await import("../src/year/model.js");
+  const { renderYear } = await import("../src/year/render.js");
+  const yearData = fixture("year-gfazioli");
+  const year = yearModel(yearData, { timeZone: tz });
+  const starless = yearModel({ ...yearData, stars: null }, { timeZone: tz });
+  assert.deepEqual(m.DATA.year, JSON.parse(JSON.stringify(year)), "the year's model, not the thousand releases it counts");
+  for (const [look, calendar] of [["midnight", "chart"], ["nebula", "grid"], ["printout-green", "chart"]]) {
+    const o = (t) => ({ theme: t(look), calendar, images: {} });
+    assert.equal(m.renderYear(m.DATA.year, o(m.theme)), renderYear(year, o(theme)), `year ${look} ${calendar}`);
+    assert.equal(m.renderYear({ ...m.DATA.year, stars: null }, o(m.theme)), renderYear(starless, o(theme)), `year ${look} ${calendar}, no stars`);
+  }
+  assert.equal(readFileSync(path.join(out, "cards", "year-midnight.svg"), "utf8"), m.renderYear(m.DATA.year, { theme: m.theme("midnight"), images: m.DATA.images }));
   // The card the page starts on is the default choice, drawn from the same data.
   assert.equal(readFileSync(path.join(out, "cards", "profile-midnight.svg"), "utf8"), m.renderProfile(profile[0], { theme: m.theme("midnight"), images: m.DATA.images }));
   const editor = readFileSync(path.join(out, "editor.js"), "utf8");

@@ -1,11 +1,12 @@
 /*
  * editor.js — the setup editor: how the card wears its look, how the year
- * and the stars a visitor picks are drawn and which sections the repository
- * card shows, turned into the workflow, the one-paste prompt and the README
- * embed, and into the card itself, drawn beside them by glancecard's own
- * renderer. The choices are exclusive: a card that follows the reader's
- * theme has one dark look, and on the light side that look's own light side
- * or Daylight; a card that doesn't wears one look.
+ * and the stars a visitor picks are drawn, which sections the repository
+ * card shows and whether the year in review comes too, turned into the
+ * workflow, the one-paste prompt and the README embed, and into the card
+ * itself, drawn beside them by glancecard's own renderer. The choices are
+ * exclusive: a card that follows the reader's theme has one dark look, and on
+ * the light side that look's own light side or Daylight; a card that doesn't
+ * wears one look.
  *
  * The page's own default text is the input (each block is held to the
  * README by test/site.test.js), and every change is an exact string put in
@@ -58,7 +59,7 @@ const seasonOf = (look) => look.replace(/-light$/, "");
 export const STARS = ["steps", "smooth", "bars"];
 /** The repository card's sections, in the card's order (src/repo/render.js REPO_SECTIONS); all of them is the action's default. */
 export const SECTIONS = ["hero", "tiles", "activity", "stars", "rhythm", "code", "commits", "releases", "contributors"];
-export const DEFAULT = { mode: "follow", dark: "midnight", light: "own", look: "midnight", calendar: "chart", stars: "steps", sections: SECTIONS };
+export const DEFAULT = { mode: "follow", dark: "midnight", light: "own", look: "midnight", calendar: "chart", stars: "steps", sections: SECTIONS, year: false };
 
 // ─── The refresh: how often, at what hour, in which zone ───
 //
@@ -137,7 +138,7 @@ export function parseThemes(value) {
 export const fileNames = (base, themes) => (themes.length > 1 ? themes.map((t) => [t, `${base}-${t}.svg`]) : [[themes[0], `${base}.svg`]]);
 
 /**
- * What a choice writes: the `theme`, `sections`, `calendar` and
+ * What a choice writes: the `year`, `theme`, `sections`, `calendar` and
  * `stars-chart` lines (null where the default needs none), the themes the
  * action will render, and the embed.
  *
@@ -148,9 +149,11 @@ export const fileNames = (base, themes) => (themes.length > 1 ? themes.map((t) =
  * - `one` is one look and one file, `<name>.svg`, in a plain <img>.
  * - `sections` are listed in the card's order, and only when some are left
  *   out: the action reads an empty list as all of them, so one must stay.
+ * - `year` adds the year in review, `year.svg`, in the same looks.
  */
-export function plan({ mode = DEFAULT.mode, dark = DEFAULT.dark, light = DEFAULT.light, look = DEFAULT.look, calendar = DEFAULT.calendar, stars = DEFAULT.stars, sections = DEFAULT.sections, refresh = DEFAULT_REFRESH } = {}) {
+export function plan({ mode = DEFAULT.mode, dark = DEFAULT.dark, light = DEFAULT.light, look = DEFAULT.look, calendar = DEFAULT.calendar, stars = DEFAULT.stars, sections = DEFAULT.sections, year = DEFAULT.year, refresh = DEFAULT_REFRESH } = {}) {
   if (!STARS.includes(stars)) throw new Error(`editor: no stars chart "${stars}"`);
+  if (typeof year !== "boolean") throw new Error(`editor: year is true or false, not "${year}"`);
   const unknown = sections.filter((s) => !SECTIONS.includes(s));
   if (unknown.length) throw new Error(`editor: no section "${unknown.join(", ")}"`);
   if (!sections.length) throw new Error("editor: one section at least");
@@ -180,6 +183,7 @@ export function plan({ mode = DEFAULT.mode, dark = DEFAULT.dark, light = DEFAULT
     }
   }
   return {
+    year: year ? "true" : null,
     theme: value === "both" ? null : value,
     sections: shown.length === SECTIONS.length ? null : shown.join(", "),
     calendar: calendar === "grid" ? "grid" : null,
@@ -204,27 +208,37 @@ const fileOf = (p, base, look) => fileNames(base, p.themes).find(([t]) => t === 
 
 /** The workflow's extra inputs, each on its own line at `indent`. */
 const inputs = (p, indent) =>
-  [p.theme && `theme: ${p.theme}`, p.sections && `sections: ${p.sections}`, p.calendar && `calendar: ${p.calendar}`, p.stars && `stars-chart: ${p.stars}`]
+  [p.year && `year: ${p.year}`, p.theme && `theme: ${p.theme}`, p.sections && `sections: ${p.sections}`, p.calendar && `calendar: ${p.calendar}`, p.stars && `stars-chart: ${p.stars}`]
     .filter(Boolean)
     .map((l) => `\n${indent}${l}`)
     .join("");
 
+/** The README's first <picture>, and its indent. */
+const PICTURE = /^( *)<picture>\n[\s\S]*?<\/picture>/m;
+
 /**
  * A <picture> embed of `base`'s card, as the README writes it, for the
  * choice: the same <picture> with the files that exist, or its <img> alone,
- * at the <picture>'s indent. What follows the <picture>, the "Made with
- * glancecard" line, stays as it is.
+ * at the <picture>'s indent, pointing at `card`'s files. What follows the
+ * <picture>, the "Made with glancecard" line, stays as it is.
  */
-function embedOf(snippet, base, p) {
+function embedOf(snippet, base, p, card = base) {
   const darkSrc = `srcset="glancecard/${base}-dark.svg"`;
   const lightSrc = `src="glancecard/${base}-light.svg"`;
   if (p.embed.picture) {
-    const out = swap(snippet, darkSrc, `srcset="glancecard/${fileOf(p, base, p.embed.dark)}"`);
-    return swap(out, lightSrc, `src="glancecard/${fileOf(p, base, p.embed.light)}"`);
+    const out = swap(snippet, darkSrc, `srcset="glancecard/${fileOf(p, card, p.embed.dark)}"`);
+    return swap(out, lightSrc, `src="glancecard/${fileOf(p, card, p.embed.light)}"`);
   }
-  const [picture, indent] = snippet.match(/^( *)<picture>\n[\s\S]*?<\/picture>/m);
+  const [picture, indent] = snippet.match(PICTURE);
   const img = picture.match(/^ *(<img [^\n]*>)$/m)[1];
-  return swap(snippet, picture, `${indent}${swap(img, lightSrc, `src="glancecard/${fileOf(p, base, p.embed.look)}"`)}`);
+  return swap(snippet, picture, `${indent}${swap(img, lightSrc, `src="glancecard/${fileOf(p, card, p.embed.look)}"`)}`);
+}
+
+/** `base`'s card for the choice, and with the year on the year card after it, in the same look, with its own alt. */
+function cardsOf(picture, base, p, alt, yearAlt) {
+  const card = embedOf(picture, base, p);
+  if (!p.year) return card;
+  return `${card}<br>\n${swap(embedOf(picture, base, p, "year"), `alt="${alt}"`, `alt="${yearAlt}"`)}`;
 }
 
 /** The "Made with glancecard" line under an embed, saying how often the card is refreshed. */
@@ -238,9 +252,10 @@ export function workflow(yaml, p) {
   return swap(out, `    - cron: "30 5 * * *" # every day`, `    - cron: "${p.refresh.cron}" # ${p.refresh.comment}`);
 }
 
-/** The README's "Show a card" embed, for the choice. */
+/** The README's "Show a card" embed, for the choice, and the year card's after it when the year is on. */
 export function embed(snippet, p) {
-  return credit(embedOf(snippet, "your-repo", p), p);
+  const [picture] = snippet.match(PICTURE);
+  return credit(swap(snippet, picture, cardsOf(picture, "your-repo", p, "your-repo at a glance", "your-login's year in review")), p);
 }
 
 /** The README's one-paste prompt, for the choice. */
@@ -252,12 +267,13 @@ export function prompt(text, p) {
   // A zone picked on the page is written in; otherwise the agent reads the machine's.
   if (picked) out = swap(out, "filling in my login, the repositories (one per line) and this machine's IANA time zone:", "filling in my login and the repositories (one per line):");
 
-  const check = p.embed.picture ? fileOf(p, "profile", p.embed.dark) : fileOf(p, "profile", p.embed.look);
-  out = swap(out, "check that glancecard/profile-dark.svg is now", `check that glancecard/${check} is now`);
+  const check = (card) => `glancecard/${previewFile(p, card, "dark")}`;
+  out = swap(out, "check that glancecard/profile-dark.svg is now", p.year ? `check that ${check("profile")} and ${check("year")} are now` : `check that ${check("profile")} is now`);
 
   const picture = out.match(/^ *<picture>\n[\s\S]*?glancecard\/profile-dark\.svg[\s\S]*?<\/picture>/m)?.[0];
   if (!picture) throw new Error("editor: the profile card's <picture> is not in the prompt");
-  out = credit(swap(out, picture, embedOf(picture, "profile", p)), p);
+  if (p.year) out = swap(out, "Add my profile card to my profile README where it fits best", "Add my profile card and my year in review to my profile README where they fit best");
+  out = credit(swap(out, picture, cardsOf(picture, "profile", p, "<login>'s GitHub activity", "<login>'s year in review")), p);
 
   const raw = "https://raw.githubusercontent.com/<login>/<login>/<default branch>/glancecard/";
   const pair = `with the same <picture> pointing at ${raw}<name>-dark.svg and -light.svg,`;
@@ -276,10 +292,18 @@ export function prompt(text, p) {
 // Drawn in the page by glancecard's renderer, from the author's data, both
 // in preview.js, which the build writes (scripts/site.js) and names by its
 // content: the first draw waits for it, and the card until then is
-// Midnight's, drawn at build time from the same data.
+// Midnight's, drawn at build time from the same data; the year in review's
+// as its model.
 
 /** The module that draws the card; the build appends its content's hash. */
 const PREVIEW = "./preview.js";
+
+/** The cards the preview shows: the file each is written to, and what its alt and the note under it call it. */
+const CARDS = {
+  profile: { file: "profile", alt: "The profile card", from: "the author's card" },
+  repo: { file: "your-repo", alt: "octoscope's repository card", from: "octoscope's card, as an example" },
+  year: { file: "year", alt: "The author's year in review", from: "the author's year" },
+};
 
 /** The look the card wears for a choice: its one look, or the dark one, or on the light side its light side or Daylight. */
 export function previewLook({ mode, dark, light = "own", look }, side) {
@@ -288,10 +312,10 @@ export function previewLook({ mode, dark, light = "own", look }, side) {
   return light === LIGHT ? LIGHT : lightOf(dark);
 }
 
-/** The file the shown card is written to: the profile's, or `your-repo`'s, for the reader's side or the one look. */
+/** The file the shown card is written to: the profile's, `your-repo`'s or the year's, for the reader's side or the one look. */
 export function previewFile(p, card, side) {
   const theme = p.embed.picture ? (side === "light" ? p.embed.light : p.embed.dark) : p.embed.look;
-  return fileOf(p, card === "repo" ? "your-repo" : "profile", theme);
+  return fileOf(p, CARDS[card].file, theme);
 }
 
 const named = (look) => look.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
@@ -302,12 +326,11 @@ export const sectionsOf = (line) => (line ? line.split(", ") : SECTIONS);
 /** A list read aloud: "a", "a and b", "a, b and c". */
 const spoken = (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`);
 
-/** What the card's alt says. */
+/** What the card's alt says. The year in review has no stars chart, only a tile. */
 export function previewAlt({ card, look, calendar, stars, sections = SECTIONS }) {
-  const what = card === "repo" ? "octoscope's repository card" : "The profile card";
-  const drawn = sections.includes("stars") ? `its year as a ${calendar} and its stars as ${stars}` : `its year as a ${calendar}, without its stars`;
+  const starsAs = !sections.includes("stars") ? ", without its stars" : card === "year" ? "" : ` and its stars as ${stars}`;
   const only = card === "repo" && sections.length < SECTIONS.length ? `, showing ${spoken(sections)} only` : "";
-  return `${what} in the ${named(look)} look, ${drawn}${only}`;
+  return `${CARDS[card].alt} in the ${named(look)} look, its year as a ${calendar}${starsAs}${only}`;
 }
 
 // ─── The page ───
@@ -356,14 +379,16 @@ function wirePreview(doc) {
     import(PREVIEW).then(
       (m) => {
         const tz = m.DATA.timeZone;
-        const models = { profile: m.profileModel(m.DATA.profile, { timeZone: tz }), repo: m.repoModel(m.DATA.repo, { timeZone: tz }) };
+        const models = { profile: m.profileModel(m.DATA.profile, { timeZone: tz }), repo: m.repoModel(m.DATA.repo, { timeZone: tz }), year: m.DATA.year };
         draw = (c) => {
           const sections = sectionsOf(c.sections);
+          const stars = sections.includes("stars");
           const options = { theme: m.theme(c.look), calendar: c.calendar, starsChart: c.stars, images: m.DATA.images };
-          const svg =
-            c.card === "repo"
-              ? m.renderRepo(models.repo, { ...options, sections })
-              : m.renderProfile(models.profile, { ...options, stars: sections.includes("stars") });
+          let svg;
+          if (c.card === "repo") svg = m.renderRepo(models.repo, { ...options, sections });
+          // Without the stars section the action reads no star history, and the year's stars tile is its busiest day.
+          else if (c.card === "year") svg = m.renderYear(stars ? models.year : { ...models.year, stars: null }, options);
+          else svg = m.renderProfile(models.profile, { ...options, stars });
           const [, w, h] = svg.match(/<svg[^>]* width="(\d+)" height="(\d+)"/);
           const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
           const next = new Image();
@@ -394,9 +419,8 @@ function wirePreview(doc) {
     if (side) side.hidden = c.mode === "one";
     if (note) {
       note.hidden = false;
-      const who = c.card === "repo" ? "octoscope's card, as an example" : "the author's card";
       const reader = c.mode === "one" ? "every reader sees" : `readers on GitHub's ${c.side} theme see`;
-      note.textContent = `${c.file}: what ${reader}, drawn here from ${who}.`;
+      note.textContent = `${c.file}: what ${reader}, drawn here from ${CARDS[c.card].from}.`;
     }
     if (!draw) return;
     const same = Object.keys(initial).every((k) => c[k] === initial[k]);
@@ -475,6 +499,8 @@ function wire(doc) {
   const ownName = panel.querySelector("[data-light-name]");
   const ownSwatch = panel.querySelector("[data-light-swatch]");
   const daylightPick = panel.querySelector("[data-light-daylight]");
+  const yearBox = panel.querySelector('input[name="editor-year"]');
+  const yearCard = doc.querySelector("[data-preview-year]");
 
   function render(changed = false) {
     const mode = value("editor-mode") === "one" ? "one" : "follow";
@@ -498,6 +524,7 @@ function wire(doc) {
       calendar: value("editor-calendar"),
       stars: value("editor-stars") ?? DEFAULT.stars,
       sections: sectionBoxes().length ? sectionBoxes().filter((b) => b.checked).map((b) => b.value) : SECTIONS,
+      year: Boolean(yearBox?.checked),
       refresh: refresh.touched ? { often, utcHour: refresh.utcHour, zone: refresh.zone, explicit: refresh.explicit } : DEFAULT_REFRESH,
     });
     promptEl.textContent = prompt(base.prompt, p);
@@ -512,7 +539,10 @@ function wire(doc) {
         ? refreshNote({ often, utcHour: refresh.utcHour, zone: refresh.zone })
         : `Detected ${detected}. Change any of these and the workflow also says time-zone: ${detected}.`;
     }
-    const card = pickedIn("preview-card") === "repo" ? "repo" : "profile";
+    // The year in review is a card to show only while it is chosen.
+    if (yearCard) yearCard.hidden = !p.year;
+    if (!p.year && pickedIn("preview-card") === "year") pick("preview-card", "profile");
+    const card = pickedIn("preview-card") ?? "profile";
     const sideOf = pickedIn("preview-side") === "light" ? "light" : "dark";
     // The looks' two rows: the one the card shows is marked.
     panel.dataset.side = sideOf;
@@ -538,9 +568,13 @@ function wire(doc) {
     const t = event.target;
     // A choice the card on show would not draw turns it to the card that
     // does: a dark look to the dark side, a light one to the light side, a
-    // section to the repository card (the profile card has the stars only).
+    // section to the repository card (the profile card has the stars only),
+    // a stars chart off the year in review to the profile card, and the year
+    // in review, chosen, to its own card.
     if (t.name === "editor-dark") pick("preview-side", "dark");
     if (t.name === "editor-light") pick("preview-side", "light");
+    if (t.name === "editor-stars" && pickedIn("preview-card") === "year") pick("preview-card", "profile");
+    if (t === yearBox && t.checked) pick("preview-card", "year");
     if (t.name === "editor-sections") {
       // The action reads no sections as all of them: the last one stays.
       if (!sectionBoxes().some((b) => b.checked)) t.checked = true;

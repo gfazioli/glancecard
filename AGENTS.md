@@ -122,8 +122,8 @@ module (`editor.js`), published by `.github/workflows/pages.yml` after
 `scripts/site.js build` renders the cards it shows. The editor's card is
 drawn in the page by `preview.js`, which the build writes: the renderer's
 modules from `src/`, each in its own scope, in `PREVIEW_MODULES` order, and
-the author's data, loaded when the editor comes near the screen. A test
-holds it to `src/` byte for byte. It can bundle only what the modules do
+the author's data (the year as its model), loaded when the editor comes near
+the screen. A test holds it to `src/` byte for byte. It can bundle only what the modules do
 today, `import { … } from "./x.js";` on one line and `export function` or
 `export const`: anything else stops the build. The page keeps no other card
 of its own, but the build still writes every look's, because the README's
@@ -139,13 +139,16 @@ dark or light; and the refresh,
 whose hour is a UTC hour offered under its local time, so an untouched editor
 keeps the README's `30 5 * * *`; and the repository card's sections,
 checkboxes written only when some are left out, never none, since the action
-reads an empty list as all) by exact-string swaps
+reads an empty list as all; and the year in review, off unless chosen, which
+adds `year: true` and the year card's `<picture>` after the profile card's in
+the prompt and after the repository card's in the embed) by exact-string swaps
 that must find their anchor once: change the README's wording there and
 `test/editor.test.js` says which anchor moved. A choice the card on show
 would not draw turns the preview to the card that draws it (a dark look to
 the dark side, a light one to the light side, a section to the repository
-card): when the light side was Daylight for every dark look, a click that
-changed nothing on screen read as a bug (2026-10-19).
+card, a stars chart off the year in review to the profile card): when the
+light side was Daylight for every dark look, a click that changed nothing on
+screen read as a bug (2026-10-19).
 Reveals move only `translate`, `scale` and `opacity`, every hiding rule
 requires `data-armed`, and the page loads nothing from another host. Buttons
 are flat pills with no border: a gradient under a transparent border repeats

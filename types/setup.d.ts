@@ -52,6 +52,8 @@ export interface Choice {
   calendar?: string;
   stars?: string;
   sections?: string[];
+  /** The year in review too, `year.svg`, in the same looks. */
+  year?: boolean;
   refresh?: Refresh;
 }
 
@@ -59,6 +61,7 @@ export const DEFAULT: Required<Omit<Choice, "refresh">>;
 
 /** What a choice writes: each input line (null where the default needs none), the themes, the embed. */
 export interface Plan {
+  year: "true" | null;
   theme: string | null;
   sections: string | null;
   calendar: string | null;
@@ -83,11 +86,11 @@ export function prompt(text: string, plan: Plan): string;
 /** The look a card shows on `side` for a choice. */
 export function previewLook(choice: Pick<Choice, "mode" | "dark" | "light" | "look">, side?: "dark" | "light"): string;
 /** The file the Action writes for that card and side. */
-export function previewFile(plan: Plan, card: "profile" | "repo", side?: "dark" | "light"): string;
+export function previewFile(plan: Plan, card: "profile" | "repo" | "year", side?: "dark" | "light"): string;
 /** A `sections` input line as a list; all of them for none. */
 export function sectionsOf(line: string | null): string[];
 /** The alt text of the card shown for a choice. */
-export function previewAlt(choice: { card: "profile" | "repo"; look: string; calendar?: string; stars?: string; sections?: string[] }): string;
+export function previewAlt(choice: { card: "profile" | "repo" | "year"; look: string; calendar?: string; stars?: string; sections?: string[] }): string;
 /** When a seasonal look is worn and what the card wears out of season; empty for any other look. */
 export function seasonHint(look: string, paired?: boolean): string;
 /** The refresh in words, in the zone and in UTC. */
