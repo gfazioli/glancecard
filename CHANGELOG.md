@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0 — 2026-12-15
+
+**Your year on GitHub, at a glance.**
+
+- A new card: your year in review. One more line in the workflow, `year: true` beside `profile:`, and a README gets it, in all 18 looks and on both sides. Every `@v1` workflow picks the release up on its next run, and nothing changes until you add the line.
+- Ten tiles: contributions, commits (and in how many repositories), pull requests, issues, reviews, releases, new repositories, stars earned, active days and the longest streak with its dates. The whole year as a chart or as GitHub's calendar, the busiest day as its caption; month by month, the busiest month marked; the top repositories by commits and their languages, weighed by those commits.
+- From 1 December it shows the year still running, *so far*; from 1 January to 30 November, the year just ended. Private repositories are counted and never named.
+- It plays for a few seconds as it loads, drawn in the SVG itself, so it plays in a GitHub README: a light across the year, a dash along the chart or a wave along the calendar, the months lifting one after the other, and while the year runs a ring widening from today. Nothing moves on paper (Printout), on the Workbench look, or for readers who ask for reduced motion.
+- `year-dark.svg` and `year-light.svg` keep one URL for a README; once a year is over, the same card is also kept as `year-2026-dark.svg` and `year-2026-light.svg`.
+- From a terminal: `npx glancecard year <login>`, `npx glancecard profile <login> --with-year`, and `--json` for the year's numbers. As a library: `fetchYear`, `reviewYear`, `yearModel`, `yearOf` and `renderYear`, typed.
+- The website has a section for it, with the author's own card.
+- Every card other than the new one is drawn exactly as in 1.0.0.
+
 ## 1.0.0 — 2026-12-06
 
 **Your cards, always on the latest glancecard.**
