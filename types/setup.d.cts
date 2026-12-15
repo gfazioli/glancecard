@@ -61,7 +61,8 @@ export const DEFAULT: Required<Omit<Choice, "refresh">>;
 
 /** What a choice writes: each input line (null where the default needs none), the themes, the embed. */
 export interface Plan {
-  year: "true" | null;
+  /** `"true"` with the year in review; null or absent without it. */
+  year?: "true" | null;
   theme: string | null;
   sections: string | null;
   calendar: string | null;

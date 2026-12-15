@@ -360,8 +360,8 @@ test("the year in review, on: one more input, the profile card's check and embed
    </picture>`),
     ),
   );
-  // The repositories' pull requests are the repository cards' only.
-  assert.ok(out.includes(`with the same <picture> pointing at ${RAW}<name>-dark.svg and -light.svg, and the same line under it.`));
+  // The repositories' pull requests are the repository cards' only, in the profile card's embed.
+  assert.ok(out.includes(`with the profile card's <picture> pointing at ${RAW}<name>-dark.svg and -light.svg, and the same line under it.`));
   assert.equal(out.match(/glancecard\/year/g).length, 3, "the check and the year's <picture>, nowhere else");
   assert.equal(
     embed(EMBED, p),
@@ -397,6 +397,7 @@ test("the year in review wears the looks the profile card wears, and its line go
     ),
   );
   assert.equal(q.match(/refreshed weekly/g).length, 1, "one line under both cards");
+  assert.ok(q.includes(`with the profile card's <img> pointing at ${RAW}<name>.svg, and the same line under it.`));
   assert.equal(
     embed(EMBED, one),
     `<img src="glancecard/your-repo.svg" width="880" alt="your-repo at a glance"><br>\n<img src="glancecard/year.svg" width="880" alt="your-login's year in review"><br>\n${CREDIT.replace("daily", "weekly")}`,
@@ -409,4 +410,7 @@ test("the card beside the choices: the year in review's file and alt", () => {
   assert.equal(previewFile(plan({ mode: "one", look: "bridge", year: true }), "year", "dark"), "year.svg");
   assert.equal(previewAlt({ card: "year", look: "upside-down", calendar: "grid", stars: "bars" }), "The author's year in review in the Upside Down look, its year as a grid");
   assert.equal(previewAlt({ card: "year", look: "midnight", calendar: "chart", stars: "steps", sections: ["hero"] }), "The author's year in review in the Midnight look, its year as a chart, without its stars");
+  // Any other card is the profile card, as it was before there were three.
+  assert.equal(previewFile(plan(), undefined, "dark"), "profile-dark.svg");
+  assert.equal(previewAlt({ look: "midnight", calendar: "chart", stars: "steps" }), "The profile card in the Midnight look, its year as a chart and its stars as steps");
 });

@@ -118,10 +118,10 @@ export const PREVIEW_MODULES = [
  * preview.js: the renderer's modules as one, each in its own scope, its
  * imports read from the ones before it, and the data the editor's card is
  * drawn from; the year's as its model, since its data is three times the
- * size (~1,300 releases the model only counts). The modules import one way (`import { a, b as c } from
- * "./x.js";`, on a line) and export one way (`export function` or `export
- * const`, at the start of a line): anything else stops the build, rather
- * than ship a card that draws wrong.
+ * size (~1,300 releases the model only counts). The modules import one way
+ * (`import { a, b as c } from "./x.js";`, on a line) and export one way
+ * (`export function` or `export const`, at the start of a line): anything
+ * else stops the build, rather than ship a card that draws wrong.
  */
 export function previewModule({ profileData, yearData, showcaseData, images }) {
   const parts = ["// Written by scripts/site.js: glancecard's renderer and the data the editor's card is drawn from.", "const modules = {};"];
