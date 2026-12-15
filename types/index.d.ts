@@ -158,7 +158,7 @@ export interface YearModel {
   today: string;
   /** Whether the year is over; until then the card says "so far". */
   finished: boolean;
-  /** The last day counted: 31 December, or today while the year runs. */
+  /** The last day counted: 31 December once the year is over; while it runs today, or the day GitHub's calendar has already reached where the card's zone is behind it. */
   through: string;
   elapsed: number;
   weeks: { contributionDays: { date: string; weekday: number; contributionCount: number; contributionLevel: string }[] }[];
