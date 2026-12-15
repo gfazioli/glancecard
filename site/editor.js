@@ -307,7 +307,7 @@ const CARDS = {
   year: { file: "year", alt: "The author's year in review", from: "the author's year" },
 };
 /** A card by name; any other is the profile card, as it always was. */
-const cardOf = (card) => (Object.hasOwn(CARDS, card) ? CARDS[card] : CARDS.profile);
+const cardOf = (card) => (Object.prototype.hasOwnProperty.call(CARDS, card) ? CARDS[card] : CARDS.profile);
 
 /** The look the card wears for a choice: its one look, or the dark one, or on the light side its light side or Daylight. */
 export function previewLook({ mode, dark, light = "own", look }, side) {
