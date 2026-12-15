@@ -3,19 +3,31 @@
 import { starHistory } from "../repo/model.js";
 import { clock } from "../time.js";
 
-export function profileModel(data, { now = new Date(data.fetchedAt), timeZone = "UTC" } = {}) {
-  const { user, counts, repos } = data;
+/** The colour of a language GitHub gives none, and of Other. */
+export const NEUTRAL = "#6e7681";
+
+/**
+ * The repositories' primary languages, each counted by `weight(repo)`: the
+ * five that count most, and the rest as Other.
+ */
+export function rankLanguages(repos, weight = () => 1) {
   const byLanguage = new Map();
   for (const r of repos) {
     if (!r.primaryLanguage) continue;
     const l = byLanguage.get(r.primaryLanguage.name) ?? { ...r.primaryLanguage, count: 0 };
-    l.count += 1;
+    l.count += weight(r);
     byLanguage.set(l.name, l);
   }
   const ranked = [...byLanguage.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-  const languages = ranked.slice(0, 5).map((l) => ({ ...l, color: l.color ?? "#6e7681" }));
+  const languages = ranked.slice(0, 5).map((l) => ({ ...l, color: l.color ?? NEUTRAL }));
   const rest = ranked.slice(5).reduce((s, l) => s + l.count, 0);
-  if (rest > 0) languages.push({ name: "Other", color: "#6e7681", count: rest });
+  if (rest > 0) languages.push({ name: "Other", color: NEUTRAL, count: rest });
+  return languages;
+}
+
+export function profileModel(data, { now = new Date(data.fetchedAt), timeZone = "UTC" } = {}) {
+  const { user, counts, repos } = data;
+  const languages = rankLanguages(repos);
 
   const joined = new Date(user.createdAt);
   const today = clock(timeZone).day(now);

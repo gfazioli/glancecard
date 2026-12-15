@@ -91,38 +91,6 @@ export function renderProfile(m, { theme = THEMES.dark, images = {}, calendar = 
   ${rows}`;
   }
 
-  function languages(x, y, w, h) {
-    const total = m.languages.reduce((s, l) => s + l.count, 0) || 1;
-    const barX = x + 18;
-    const barW = w - 36;
-    const barY = y + 46;
-    let cursor = barX;
-    const segments = m.languages
-      .map((l, i) => {
-        const sw = (l.count / total) * barW;
-        const seg = `<rect x="${cursor.toFixed(2)}" y="${barY}" width="${sw.toFixed(2)}" height="8" fill="${theme.hue(l.color, i)}"/>`;
-        cursor += sw;
-        return seg;
-      })
-      .join("");
-    const rows = m.languages
-      .map((l, i) => {
-        const ry = y + 80 + i * 21;
-        return `
-    <circle cx="${x + 23}" cy="${ry - 4}" r="4.5" fill="${theme.hue(l.color, i)}"/>
-    <text x="${x + 36}" y="${ry}" class="row">${esc(k.fit(l.name, w - 130, 12.5, 500))}</text>
-    <text x="${x + w - 54}" y="${ry}" class="pct" text-anchor="end">${Math.round((l.count / total) * 100)}%</text>
-    <text x="${x + w - 18}" y="${ry}" class="count" text-anchor="end">${l.count}</text>`;
-      })
-      .join("");
-    return `
-  ${k.panel(x, y, w, h)}
-  ${k.panelTitle(x, y, w, "code", A.languages, "Languages")}
-  <clipPath id="langbar"><rect x="${barX}" y="${barY}" width="${barW}" height="8" rx="4"/></clipPath>
-  <g clip-path="url(#langbar)"><rect x="${barX}" y="${barY}" width="${barW}" height="8" fill="${theme.track}"/>${segments}</g>
-  ${rows}`;
-  }
-
   const contentTop = PAD + theme.topBand;
   let y = contentTop;
   const parts = [];
@@ -142,7 +110,7 @@ export function renderProfile(m, { theme = THEMES.dark, images = {}, calendar = 
   }
   const bottomH = 80 + (Math.max(m.topRepos.length, m.languages.length, 1) - 1) * 21 + 17;
   parts.push(topRepos(PAD, y, HALF, bottomH));
-  parts.push(languages(PAD + HALF + SECTION, y, HALF, bottomH));
+  parts.push(k.languagesPanel(PAD + HALF + SECTION, y, HALF, bottomH, m.languages));
   y += bottomH + PAD + theme.bottomBand;
 
   const name = u.name || u.login;
@@ -150,19 +118,7 @@ export function renderProfile(m, { theme = THEMES.dark, images = {}, calendar = 
     `${full(m.calendar.totalContributions)} contributions in the last year, ` +
     `${full(m.stars)} stars across ${plural(m.repoCount, "public repository", "public repositories")}, ` +
     `${full(m.counts.prs)} pull requests, ${full(u.followers.totalCount)} followers.`;
-  const defs = `
-  <linearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="${theme.header[0]}"/>
-    <stop offset="1" stop-color="${theme.header[1]}"/>
-  </linearGradient>
-  <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="${theme.avatarRing[0]}"/>
-    <stop offset="1" stop-color="${theme.avatarRing[1]}"/>
-  </linearGradient>
-  <linearGradient id="spark" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="${theme.area ?? A.contributions}" stop-opacity="${theme.spark}"/>
-    <stop offset="1" stop-color="${theme.area ?? A.contributions}" stop-opacity="0"/>
-  </linearGradient>${stars ? k.starsFill(m.starHistory, starsChart) : ""}${k.tileGradients(tileItems.map((t) => t.color))}`;
+  const defs = `${k.portraitDefs()}${stars ? k.starsFill(m.starHistory, starsChart) : ""}${k.tileGradients(tileItems.map((t) => t.color))}`;
 
   return k.frame({ height: y, title: `${name}'s GitHub activity`, desc, defs, body: parts.join("\n"), contentTop, ledge: contentTop, prompt: { user: u.login, command: `glancecard profile ${u.login}`, day: m.today } });
 }

@@ -5,10 +5,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createClient } from "./github.js";
-import { parseCalendar, parseCount, parseSections, parseStarsChart, parseThemes, renderCards } from "./run.js";
-import { clock } from "./time.js";
-import { fetchYear } from "./year/fetch.js";
-import { reviewYear, yearModel } from "./year/model.js";
+import { parseCalendar, parseCount, parseSections, parseStarsChart, parseThemes, renderCards, yearOf } from "./run.js";
 
 const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
@@ -98,12 +95,7 @@ async function main() {
 
   const client = createClient({ token: token(), userAgent: `glancecard/${version}` });
   const timeZone = options["time-zone"] ?? (Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
-  if (options.json) {
-    const now = new Date();
-    const year = reviewYear(clock(timeZone).day(now));
-    const data = await fetchYear(client, targets[0], { year, now, stars: true });
-    return console.log(JSON.stringify(yearModel(data, { now, timeZone }), null, 1));
-  }
+  if (options.json) return console.log(JSON.stringify(await yearOf(client, targets[0], { timeZone }), null, 1));
 
   const { files, failures } = await renderCards({
     client,

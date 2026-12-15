@@ -22,15 +22,18 @@ export function currentStreak(perDay, today) {
   return streak;
 }
 
-export function longestStreak(perDay, from, to) {
-  let longest = 0;
+/** The longest run of days with a commit between `from` and `to`, and the day the first such run ends on (null for none). */
+export function longestRun(perDay, from, to) {
+  let longest = { days: 0, end: null };
   let run = 0;
   for (let d = from; d <= to; d = addDays(d, 1)) {
     run = perDay.get(d) ? run + 1 : 0;
-    longest = Math.max(longest, run);
+    if (run > longest.days) longest = { days: run, end: d };
   }
   return longest;
 }
+
+export const longestStreak = (perDay, from, to) => longestRun(perDay, from, to).days;
 
 /** The 25th, 50th and 75th percentile of the busy days' counts: the calendar's shade steps. */
 export function quartiles(counts) {

@@ -224,19 +224,16 @@ test("the year's fetch leaves private repositories and drafts out, and pages a b
   assert.equal(data.stars, null);
 });
 
-test("renderCards writes the year as year-<theme>.svg and as that year's own file", async () => {
-  const outDir = path.join(tmpdir(), `glancecard-year-${process.pid}`);
-  const { files, failures } = await renderCards({
-    client: fakeClient([]),
-    year: "someone",
-    outDir,
-    sections: ["hero"],
-    timeZone: TZ,
-    now: new Date("2026-12-15T10:00:00Z"),
-  });
-  assert.deepEqual(failures, []);
-  assert.deepEqual(files.map((f) => path.basename(f)).sort(), ["year-2026-dark.svg", "year-2026-light.svg", "year-dark.svg", "year-light.svg"]);
-  assert.deepEqual(readdirSync(outDir).sort(), ["year-2026-dark.svg", "year-2026-light.svg", "year-dark.svg", "year-light.svg"]);
+test("renderCards writes the year as year-<theme>.svg, and once it is over as that year's own file too", async () => {
+  const render = (dir, now) => renderCards({ client: fakeClient([]), year: "someone", outDir: path.join(tmpdir(), `glancecard-year-${dir}-${process.pid}`), sections: ["hero"], timeZone: TZ, now: new Date(now) });
+  const running = await render("running", "2026-12-15T10:00:00Z");
+  assert.deepEqual(running.failures, []);
+  assert.deepEqual(running.files.map((f) => path.basename(f)).sort(), ["year-dark.svg", "year-light.svg"]);
+  const over = await render("over", "2027-01-05T10:00:00Z");
+  assert.deepEqual(over.failures, []);
+  const names = ["year-2026-dark.svg", "year-2026-light.svg", "year-dark.svg", "year-light.svg"];
+  assert.deepEqual(over.files.map((f) => path.basename(f)).sort(), names);
+  assert.deepEqual(readdirSync(path.dirname(over.files[0])).sort(), names);
 });
 
 test("the year moves on a screen, never on paper or on the Workbench", () => {

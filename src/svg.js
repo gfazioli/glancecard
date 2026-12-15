@@ -36,7 +36,7 @@ const LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "
  * who catches the card at any instant, in a viewer that plays nothing or
  * with less motion asked for, sees all of it.
  */
-export const MOTION = `
+const MOTION = `
   .wk > rect { transform-box: fill-box; transform-origin: center; animation: gc-ripple 0.5s ease-in-out var(--d) both; }
   .comet { animation: gc-comet 2.6s ease-in-out 0.2s both; }
   .bounce { transform-box: fill-box; transform-origin: 50% 100%; animation: gc-bounce 0.7s ease-in-out both; }
@@ -274,11 +274,11 @@ export function kit(t) {
    * A year of `days` ({ day, count }, oldest first) as a smooth line over its
    * area: the counts on a left axis with a rule at every step, and each month
    * named over its days, from a dashed rule at its first. The plot fills
-   * x…x+w and y…y+h; the month names hang 18 px below it. With `comet` a
+   * x…x+w and y…y+h; the month names hang 18 px below it. With `motion` a
    * bright dash runs along the line once, and with `live` its last day is a
    * dot with a ring widening from it (`MOTION`).
    */
-  function yearChart(days, x, y, w, h, color, { comet = false, live = false } = {}) {
+  function yearChart(days, x, y, w, h, color, { motion = false, live = false } = {}) {
     const { step, top } = ticks(Math.max(0, ...days.map((d) => d.count)));
     const values = Array.from({ length: top / step + 1 }, (_, i) => i * step);
     const labelW = Math.max(...values.map((v) => tw(compact(v), 10))) + 8;
@@ -317,7 +317,7 @@ export function kit(t) {
   ${rules}${months}
   <path d="${d} L${at(days.length - 1).toFixed(1)} ${y + h} L${px} ${y + h} Z" fill="url(#spark)"/>
   <path d="${d}" class="chart-line" fill="none" stroke="${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>${
-    comet ? `\n  <path d="${d}" class="comet" pathLength="1" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.06 1" stroke-dashoffset="0.06"/>` : ""
+    motion ? `\n  <path d="${d}" class="comet" pathLength="1" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.06 1" stroke-dashoffset="0.06"/>` : ""
   }${live ? liveDot(at(days.length - 1), level(days.at(-1).count), color) : ""}`;
   }
 
@@ -325,11 +325,11 @@ export function kit(t) {
    * GitHub's calendar of squares for `weeks` (a contributionCalendar's), in a
    * full-width panel at `y` that is `h` tall: the month names over it, Mon,
    * Wed and Fri beside it, the Less–More legend in its bottom right. Days
-   * after `until` are left out; with `ripple` the weeks swell one after the
+   * after `until` are left out; with `motion` the weeks swell one after the
    * other, January to December, and with `live` a ring widens from `until`'s
    * square (`MOTION`).
    */
-  function contributionGrid(weeks, y, h, { until = null, ripple = false, live = false } = {}) {
+  function contributionGrid(weeks, y, h, { until = null, motion = false, live = false } = {}) {
     const step = 14;
     const cell = 11;
     const gridW = weeks.length * step - (step - cell);
@@ -344,7 +344,7 @@ export function kit(t) {
           .filter((d) => !until || d.date <= until)
           .map((d) => `<rect x="${gx + wi * step}" y="${gy + d.weekday * step}" width="${cell}" height="${cell}" rx="${t.cell}" fill="${fillOf(d.contributionLevel)}"/>`)
           .join("");
-        return ripple && days ? `<g class="wk" style="--d: ${wi * 28}ms">${days}</g>` : days;
+        return motion && days ? `<g class="wk" style="--d: ${wi * 28}ms">${days}</g>` : days;
       })
       .join("");
     const wi = weeks.findIndex((w) => w.contributionDays.some((d) => d.date === until));
@@ -765,7 +765,7 @@ ${foot}</g>`,
    * shows a README's SVG as an image, where the link is inert: the address
    * is written out to be read.
    */
-  function frame({ height: content, title, desc, defs = "", css = "", body, contentTop = PAD, ledge = PAD, prompt = null }) {
+  function frame({ height: content, title, desc, defs = "", motion = false, body, contentTop = PAD, ledge = PAD, prompt = null }) {
     const height = content + CREDIT;
     const credit = `
   <a href="${SITE}"><text x="${W - PAD - 2}" y="${content - PAD - t.bottomBand + CREDIT - 6}" class="credit" text-anchor="end">${CREDIT_TEXT}</text></a>`;
@@ -801,7 +801,7 @@ ${lit}${decor.behind ? `\n<g aria-hidden="true">${decor.behind}</g>` : ""}
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${height}" viewBox="0 0 ${W} ${height}" role="img" aria-labelledby="t d">
 <title id="t">${esc(title)}</title>
 <desc id="d">${esc(desc)}</desc>
-<style>${styles(t)}${layers.css}${css}
+<style>${styles(t)}${layers.css}${motion && !t.still ? MOTION : ""}
 </style>
 <defs>
   <clipPath id="card"><rect width="${W}" height="${height}" rx="${t.paper || B ? 4 : 18}"/></clipPath>
@@ -815,6 +815,57 @@ ${ground}
 ${layers.body(body + credit)}${decor.front ? `\n<g clip-path="url(#card)" aria-hidden="true">${decor.front}</g>` : ""}${layers.over}
 </svg>
 `;
+  }
+
+  /** A person's card's gradients: its header's, the avatar's ring, and the area under a chart's line. */
+  const portraitDefs = () => `
+  <linearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="${t.header[0]}"/>
+    <stop offset="1" stop-color="${t.header[1]}"/>
+  </linearGradient>
+  <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="${t.avatarRing[0]}"/>
+    <stop offset="1" stop-color="${t.avatarRing[1]}"/>
+  </linearGradient>
+  <linearGradient id="spark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="${t.area ?? t.accent.contributions}" stop-opacity="${t.spark}"/>
+    <stop offset="1" stop-color="${t.area ?? t.accent.contributions}" stop-opacity="0"/>
+  </linearGradient>`;
+
+  /**
+   * The Languages panel: a bar of their shares, then a row each with its
+   * share and its `count`, as `value` writes it; `right` is the title's caption.
+   */
+  function languagesPanel(x, y, w, h, languages, { right, value = String } = {}) {
+    const total = languages.reduce((s, l) => s + l.count, 0) || 1;
+    const barX = x + 18;
+    const barW = w - 36;
+    const barY = y + 46;
+    let cursor = barX;
+    const segments = languages
+      .map((l, i) => {
+        const sw = (l.count / total) * barW;
+        const seg = `<rect x="${cursor.toFixed(2)}" y="${barY}" width="${sw.toFixed(2)}" height="8" fill="${t.hue(l.color, i)}"/>`;
+        cursor += sw;
+        return seg;
+      })
+      .join("");
+    const rows = languages
+      .map((l, i) => {
+        const ry = y + 80 + i * 21;
+        return `
+    <circle cx="${x + 23}" cy="${ry - 4}" r="4.5" fill="${t.hue(l.color, i)}"/>
+    <text x="${x + 36}" y="${ry}" class="row">${esc(fitT(l.name, w - 130, 12.5, 500))}</text>
+    <text x="${x + w - 54}" y="${ry}" class="pct" text-anchor="end">${Math.round((l.count / total) * 100)}%</text>
+    <text x="${x + w - 18}" y="${ry}" class="count" text-anchor="end">${value(l.count)}</text>`;
+      })
+      .join("");
+    return `
+  ${panel(x, y, w, h)}
+  ${panelTitle(x, y, w, "code", t.accent.languages, "Languages", right && { x: x + w - 18, text: right })}
+  <clipPath id="langbar"><rect x="${barX}" y="${barY}" width="${barW}" height="8" rx="4"/></clipPath>
+  <g clip-path="url(#langbar)"><rect x="${barX}" y="${barY}" width="${barW}" height="8" fill="${t.track}"/>${segments}</g>
+  ${rows}`;
   }
 
   /** Diagonal gradients for stat tiles, one per accent; the Workbench's are bevelled instead. */
@@ -857,5 +908,5 @@ ${layers.body(body + credit)}${decor.front ? `\n<g clip-path="url(#card)" aria-h
     return { svg, h: Math.ceil(items.length / cols) * (h + GAP) - GAP };
   }
 
-  return { t, icon, panel, box, panelTitle, disp, shrink, pill, flow, sparkline, yearChart, contributionGrid, growthChart, starsPanel, starsFill, avatar, frame, tileGradients, tiles, textWidth: tw, fit: fitT, wrap: wrapT };
+  return { t, icon, panel, box, panelTitle, disp, shrink, pill, flow, sparkline, yearChart, contributionGrid, growthChart, starsPanel, starsFill, avatar, frame, portraitDefs, languagesPanel, tileGradients, tiles, textWidth: tw, fit: fitT, wrap: wrapT };
 }

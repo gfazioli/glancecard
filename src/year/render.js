@@ -4,21 +4,19 @@
 // loads, the year runs once from January to December (`MOTION`), except on
 // paper and on the Workbench, where nothing moves.
 
-import { HALF, IW, kit, MOTION, PAD, SECTION } from "../svg.js";
+import { HALF, IW, kit, PAD, SECTION } from "../svg.js";
 import { THEMES } from "../theme.js";
 import { compact, esc, full, plural } from "../text.js";
-import { DAYS, formatDay, MONTHS } from "../time.js";
-
-const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+import { DAYS, formatDay, MONTH_NAMES, MONTHS } from "../time.js";
 
 /** "Mar 3" for a YYYY-MM-DD. */
-const short = (day) => `${MONTHS[Number(day.slice(5, 7)) - 1]} ${Number(day.slice(8, 10))}`;
+const short = (day) => formatDay(day, { year: false });
 
 export function renderYear(m, { theme = THEMES.dark, images = {}, calendar = "chart" } = {}) {
   const k = kit(theme);
   const A = theme.accent;
   const u = m.user;
-  const motion = !theme.paper && !theme.bench;
+  const motion = !theme.still;
   const soFar = m.finished ? "" : " so far";
 
   function header(y) {
@@ -81,9 +79,9 @@ export function renderYear(m, { theme = THEMES.dark, images = {}, calendar = "ch
   ${k.panel(PAD, y, IW, h)}
   ${k.panelTitle(PAD, y, IW, "flame", A.contributions, "Contributions", right)}
   <text x="${PAD + 18}" y="${y + 52}" class="headline">${full(m.total)} contributions in ${m.year}${soFar}</text>`;
-    if (calendar === "chart") return { h, svg: `${head}${k.yearChart(m.days, PAD + 18, y + 76, IW - 36, h - 76 - 38, A.contributions, { comet: motion, live: motion && !m.finished })}` };
+    if (calendar === "chart") return { h, svg: `${head}${k.yearChart(m.days, PAD + 18, y + 76, IW - 36, h - 76 - 38, A.contributions, { motion, live: motion && !m.finished })}` };
     return { h, svg: `${head}
-  ${k.contributionGrid(m.weeks, y, h, { until: m.through, ripple: motion, live: motion && !m.finished })}` };
+  ${k.contributionGrid(m.weeks, y, h, { until: m.through, motion, live: motion && !m.finished })}` };
   }
 
   function monthly(y) {
@@ -133,7 +131,7 @@ export function renderYear(m, { theme = THEMES.dark, images = {}, calendar = "ch
         const ry = y + 80 + i * 21;
         const icon = Math.min(x + w - 66, x + w - 18 - k.textWidth(full(r.commits), 12, 700) - 6 - 13);
         return `
-    <circle cx="${x + 23}" cy="${ry - 4}" r="4.5" fill="${theme.hue(r.primaryLanguage?.color ?? "#6e7681", shade(r.primaryLanguage?.name))}"/>
+    <circle cx="${x + 23}" cy="${ry - 4}" r="4.5" fill="${theme.hue(r.color, shade(r.primaryLanguage?.name))}"/>
     <text x="${x + 36}" y="${ry}" class="row">${esc(k.fit(r.label, icon - 8 - (x + 36), 12.5, 500))}</text>
     ${k.icon("git-commit", icon, ry - 11, A.orange, 13)}
     <text x="${x + w - 18}" y="${ry}" class="count" text-anchor="end">${full(r.commits)}</text>`;
@@ -147,56 +145,18 @@ export function renderYear(m, { theme = THEMES.dark, images = {}, calendar = "ch
   ${rows}`;
   }
 
-  function languages(x, y, w, h) {
-    const total = m.languages.reduce((s, l) => s + l.count, 0) || 1;
-    const barX = x + 18;
-    const barW = w - 36;
-    const barY = y + 46;
-    let cursor = barX;
-    const segments = m.languages
-      .map((l, i) => {
-        const sw = (l.count / total) * barW;
-        const seg = `<rect x="${cursor.toFixed(2)}" y="${barY}" width="${sw.toFixed(2)}" height="8" fill="${theme.hue(l.color, i)}"/>`;
-        cursor += sw;
-        return seg;
-      })
-      .join("");
-    const rows = m.languages
-      .map((l, i) => {
-        const ry = y + 80 + i * 21;
-        return `
-    <circle cx="${x + 23}" cy="${ry - 4}" r="4.5" fill="${theme.hue(l.color, i)}"/>
-    <text x="${x + 36}" y="${ry}" class="row">${esc(k.fit(l.name, w - 130, 12.5, 500))}</text>
-    <text x="${x + w - 54}" y="${ry}" class="pct" text-anchor="end">${Math.round((l.count / total) * 100)}%</text>
-    <text x="${x + w - 18}" y="${ry}" class="count" text-anchor="end">${compact(l.count)}</text>`;
-      })
-      .join("");
-    return `
-  ${k.panel(x, y, w, h)}
-  ${k.panelTitle(x, y, w, "code", A.languages, "Languages", { x: x + w - 18, text: "by commits" })}
-  <clipPath id="langbar"><rect x="${barX}" y="${barY}" width="${barW}" height="8" rx="4"/></clipPath>
-  <g clip-path="url(#langbar)"><rect x="${barX}" y="${barY}" width="${barW}" height="8" fill="${theme.track}"/>${segments}</g>
-  ${rows}`;
-  }
-
   const contentTop = PAD + theme.topBand;
   let y = contentTop;
   const parts = [];
-  const top = header(y);
-  parts.push(top.svg);
-  y += top.h + SECTION;
-  const grid = k.tiles(tileItems, y, 5);
-  parts.push(grid.svg);
-  y += grid.h + SECTION;
-  const cal = contributions(y);
-  parts.push(cal.svg);
-  y += cal.h + SECTION;
-  const months = monthly(y);
-  parts.push(months.svg);
-  y += months.h + SECTION;
+  const sections = [header, (at) => k.tiles(tileItems, at, 5), contributions, monthly];
+  for (const section of sections) {
+    const s = section(y);
+    parts.push(s.svg);
+    y += s.h + SECTION;
+  }
   const bottomH = 80 + (Math.max(m.topRepos.length, m.languages.length, 1) - 1) * 21 + 17;
   parts.push(topRepos(PAD, y, HALF, bottomH));
-  parts.push(languages(PAD + HALF + SECTION, y, HALF, bottomH));
+  parts.push(k.languagesPanel(PAD + HALF + SECTION, y, HALF, bottomH, m.languages, { right: "by commits", value: compact }));
   y += bottomH + PAD + theme.bottomBand;
 
   const name = u.name || u.login;
@@ -205,19 +165,7 @@ export function renderYear(m, { theme = THEMES.dark, images = {}, calendar = "ch
     `${full(m.total)} contributions in ${m.year}${soFar}: ${full(m.commits)} commits, ${full(m.prs)} pull requests, ` +
     `${full(m.releases.count)} releases${m.stars === null ? "" : `, ${full(m.stars)} stars earned`}; ` +
     `${full(m.activeDays)} active days${streak ? `, a longest streak of ${plural(streak.days, "day")}` : ""}${busiestWeekday}.`;
-  const defs = `
-  <linearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="${theme.header[0]}"/>
-    <stop offset="1" stop-color="${theme.header[1]}"/>
-  </linearGradient>
-  <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="${theme.avatarRing[0]}"/>
-    <stop offset="1" stop-color="${theme.avatarRing[1]}"/>
-  </linearGradient>
-  <linearGradient id="spark" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="${theme.area ?? A.contributions}" stop-opacity="${theme.spark}"/>
-    <stop offset="1" stop-color="${theme.area ?? A.contributions}" stop-opacity="0"/>
-  </linearGradient>${
+  const defs = `${k.portraitDefs()}${
     motion
       ? `
   <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
@@ -233,7 +181,7 @@ export function renderYear(m, { theme = THEMES.dark, images = {}, calendar = "ch
     title: `${name}'s ${m.year} on GitHub`,
     desc,
     defs,
-    css: motion ? MOTION : "",
+    motion,
     body: parts.join("\n"),
     contentTop,
     ledge: contentTop,

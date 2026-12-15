@@ -8,11 +8,12 @@
 
 import { pool } from "../profile/fetch.js";
 import { mergeStars, starStore } from "../stars.js";
+import { DAY } from "../time.js";
 
 const YEAR_QUERY = `
 query($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
-    login name createdAt
+    login name
     avatarUrl(size: 160)
     contributionsCollection(from: $from, to: $to) {
       totalCommitContributions
@@ -77,10 +78,10 @@ async function releasesSince(client, login, repo, since) {
 /**
  * Fetches a login's calendar year `year`. `stars` is the store the star
  * histories are read through (`src/stars.js`), true for one of its own, or
- * false to leave them out; `starWeeks`, when given, is a merged history the
- * profile card already read, used in their place.
+ * false to leave them out: a store the profile card has just read from
+ * answers again without a request.
  */
-export async function fetchYear(client, login, { year, now = new Date(), stars = true, starWeeks } = {}) {
+export async function fetchYear(client, login, { year, now = new Date(), stars = true } = {}) {
   if (!/^[A-Za-z0-9-]+$/.test(String(login))) throw new Error(`"${login}" is not a GitHub login`);
   if (!Number.isInteger(year)) throw new Error(`"${year}" is not a year`);
   const data = await client.graphql(YEAR_QUERY, { login, from: `${year}-01-01T00:00:00Z`, to: `${year}-12-31T23:59:59Z` });
@@ -88,22 +89,21 @@ export async function fetchYear(client, login, { year, now = new Date(), stars =
 
   // A day's margin either side of the year: the card counts a release on the
   // day it fell on in its own time zone.
-  const since = new Date(Date.UTC(year, 0, 1) - 24 * 3600 * 1000).toISOString();
+  const since = new Date(Date.UTC(year, 0, 1) - DAY).toISOString();
   const until = new Date(Date.UTC(year + 1, 0, 2)).toISOString();
   const repos = [];
-  const releases = [];
   let after = null;
   do {
     const page = (await client.graphql(REPOS_QUERY, { login, after, releases: null })).user.repositories;
-    for (const repo of page.nodes) {
-      repos.push({ name: repo.name, stargazerCount: repo.stargazerCount });
-      for (const at of await releasesSince(client, login, repo, since)) if (at < until) releases.push({ repo: repo.name, publishedAt: at });
-    }
+    repos.push(...page.nodes);
     after = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
   } while (after);
+  // Only a repository with a page of releases still in the year asks for more.
+  const published = await pool(repos, 6, (repo) => releasesSince(client, login, repo, since));
+  const releases = repos.flatMap((repo, i) => published[i].filter((at) => at < until).map((at) => ({ repo: repo.name, publishedAt: at })));
 
-  let history = starWeeks ?? null;
-  if (starWeeks === undefined && stars) {
+  let history = null;
+  if (stars) {
     const store = stars === true ? starStore() : stars;
     const starred = repos.filter((r) => r.stargazerCount > 0);
     history = mergeStars(await pool(starred, 6, (r) => store.history(client, `${login}/${r.name}`, r.stargazerCount)));
@@ -114,7 +114,7 @@ export async function fetchYear(client, login, { year, now = new Date(), stars =
     kind: "year",
     fetchedAt: new Date(now).toISOString(),
     year,
-    user: { login: data.user.login, name: data.user.name, createdAt: data.user.createdAt, avatarUrl: data.user.avatarUrl },
+    user: { login: data.user.login, name: data.user.name, avatarUrl: data.user.avatarUrl },
     collection,
     repositories: byRepo
       .filter((r) => !r.repository.isPrivate)

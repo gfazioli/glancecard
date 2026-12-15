@@ -547,6 +547,8 @@ export function theme(look) {
     crt: Boolean(L.crt),
     paper: L.paper ?? null,
     bench: L.bench ?? null,
+    // Paper and the Workbench hold still: a card's motion (`MOTION`) is not played on them.
+    still: Boolean(L.paper || L.bench),
     placeholder: L.line ? mix(ink, L.canvas[1], 0.78) : dark ? "#3b4256" : "#d0d7de",
     levels: L.heat,
     header: L.header,
