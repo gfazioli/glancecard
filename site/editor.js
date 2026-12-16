@@ -519,9 +519,9 @@ function wire(doc) {
   const ownSwatch = panel.querySelector("[data-light-swatch]");
   const daylightPick = panel.querySelector("[data-light-daylight]");
   const cardPicks = [...doc.querySelectorAll('[data-preview-bar] input[name="preview-card"]')];
-  // Beside the choices, one tab at a time: the card, the workflow or the embed.
-  const cardTab = doc.querySelector('input[name="view-pane"][value="card"]');
-  let drawn = null;
+  // What the card last drew, to tell a choice that changes it from one
+  // that changes only the code.
+  let shownKey = "";
 
   function render(changed = false) {
     const mode = value("editor-mode") === "one" ? "one" : "follow";
@@ -589,8 +589,8 @@ function wire(doc) {
     // workflow or the embed, where the change would not show; one that only
     // changes the code (the refresh) leaves the tab as it is. Focus stays.
     const key = JSON.stringify(shown);
-    if (changed && drawn !== null && key !== drawn && cardTab) cardTab.checked = true;
-    drawn = key;
+    if (changed && key !== shownKey) pick("view-pane", "card");
+    shownKey = key;
     preview(shown, changed);
   }
 

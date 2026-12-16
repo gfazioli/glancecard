@@ -695,11 +695,8 @@
       .maker-view {
         position: sticky;
         top: 77px;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 12px;
-        min-width: 0;
       }
+      .maker-view,
       .view-card {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
@@ -712,11 +709,6 @@
         display: flex;
         gap: 2px;
         box-shadow: inset 0 -1px 0 var(--line);
-      }
-      .view-tabs label {
-        position: relative;
-        display: inline-flex;
-        cursor: pointer;
       }
       .view-tabs span {
         display: flex;
@@ -735,7 +727,7 @@
       }
       .view-tabs input:checked + span {
         color: var(--text);
-        box-shadow: inset 0 -2px 0 #4ade80;
+        box-shadow: inset 0 -2px 0 var(--green);
       }
       .view-tabs input:focus-visible + span {
         outline: 2px solid var(--blue);
@@ -757,17 +749,13 @@
         flex: 1 1 auto;
         grid-auto-columns: auto;
       }
-      .preview-bar .segmented span {
-        padding: 6px 12px;
-      }
       /* The stage: as tall as the window leaves under the bar, the tabs and
          the two controls (243px with its caption), and the card whole
          inside it, so a section left out at the bottom of a repository
          card shows as well as a look at its top. "full size" gives the
          card the stage's width instead, and it scrolls in its frame. */
       .preview {
-        --stage: clamp(300px, calc(100vh - 243px), 760px);
-        height: var(--stage);
+        height: clamp(300px, calc(100vh - 243px), 760px);
         border-radius: 14px;
         overscroll-behavior: contain;
       }
@@ -796,7 +784,6 @@
       }
       .preview-foot .editor-note {
         flex: 1;
-        margin: 0;
       }
       .preview-foot .pick {
         flex: none;
@@ -837,16 +824,6 @@
           float: right;
         }
       }
-      /* The first choice needs no heading over it: its two halves say it.
-         The legend stays for a screen reader. */
-      .editor > fieldset:first-child legend {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-      }
       /* The small choices share a line: how the year and the stars are
          drawn, and whether the year in review comes too. */
       .editor-row {
@@ -864,7 +841,8 @@
          native checkboxes. The input sits invisible over what it draws: a
          chip, a tab, or a half of the segmented control. */
       .pick,
-      .segmented label {
+      .segmented label,
+      .view-tabs label {
         position: relative;
         display: inline-flex;
         cursor: pointer;
@@ -902,7 +880,7 @@
         align-items: center;
         justify-content: center;
         min-height: 36px;
-        padding: 6px 14px;
+        padding: 6px 12px;
         border-radius: 18px;
         color: var(--muted);
         font-size: 13px;
@@ -1017,13 +995,16 @@
       }
       .editor-note,
       .editor-hint {
-        margin: 8px 0 0;
+        margin: 0;
         font-size: 13px;
         line-height: 1.5;
         color: var(--muted);
       }
+      .editor-fields + .editor-note {
+        margin-top: 8px;
+      }
       .editor-hint {
-        margin: 0 0 12px;
+        margin-bottom: 12px;
         color: #fbbf77;
       }
       .pick[hidden] {
@@ -1118,7 +1099,7 @@
         box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 0 2px #13181f, 0 0 0 3.5px rgba(255, 255, 255, 0.45);
       }
       .swatches .pick input:checked + .chip i {
-        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 0 2px #13181f, 0 0 0 4px #4ade80;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 0 2px #13181f, 0 0 0 4px var(--green);
       }
       .look-name {
         position: absolute;
@@ -1153,7 +1134,6 @@
         align-items: center;
         min-height: 24px;
         border-radius: 6px;
-        color: var(--muted);
         font-size: 13px;
       }
       .editor-more summary:hover {
@@ -1182,9 +1162,6 @@
         gap: 16px;
         min-width: 0;
       }
-      .editor-out > .editor-note {
-        margin: 0;
-      }
       .out-bar {
         display: flex;
         align-items: center;
@@ -1211,7 +1188,7 @@
         }
         .editor-out pre {
           max-height: calc(100vh - 213px);
-          overflow: auto;
+          overflow-y: auto;
         }
       }
       /* One column: the card alone holds under the bar, a third of the
@@ -1234,7 +1211,7 @@
           flex-wrap: wrap;
         }
         .preview {
-          --stage: clamp(220px, 36vh, 340px);
+          height: clamp(220px, 36vh, 340px);
           order: 2;
           position: sticky;
           top: 61px;
@@ -1278,7 +1255,7 @@
           width: 8px;
           height: 8px;
           padding: 0;
-          background: #4ade80;
+          background: var(--green);
           font-size: 0;
         }
       }
@@ -1488,7 +1465,10 @@
         color: #ff8a8a;
         font-weight: 600;
       }
-      .rc-sr {
+      /* Also the editor's first legend: that choice needs no heading over
+         it, its two halves say it, but a screen reader still reads it. */
+      .rc-sr,
+      .editor > fieldset:first-child legend {
         position: absolute;
         width: 1px;
         height: 1px;
