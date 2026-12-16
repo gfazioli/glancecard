@@ -117,7 +117,9 @@ test("the editor's choices are radio groups, each with one choice made", async (
   assert.deepEqual(values("editor-year"), ["off", "with", "alone"]);
   assert.deepEqual(values("preview-card"), ["profile", "repo", "year"]);
   assert.deepEqual(values("preview-side"), ["dark", "light"]);
-  for (const [name, choice] of [["editor-mode", "follow"], ["editor-dark", "midnight"], ["editor-light", "own"], ["editor-look", "midnight"], ["editor-calendar", "chart"], ["editor-stars", "steps"], ["editor-often", "day"], ["editor-year", "off"], ["preview-card", "profile"], ["preview-side", "dark"]]) {
+  // The tabs beside the choices: editor.js brings the Card tab back when a choice changes the card.
+  assert.deepEqual(values("view-pane"), ["card", "workflow", "embed"]);
+  for (const [name, choice] of [["editor-mode", "follow"], ["editor-dark", "midnight"], ["editor-light", "own"], ["editor-look", "midnight"], ["editor-calendar", "chart"], ["editor-stars", "steps"], ["editor-often", "day"], ["editor-year", "off"], ["preview-card", "profile"], ["preview-side", "dark"], ["view-pane", "card"]]) {
     assert.deepEqual(checked(name), [choice], `${name} starts on ${choice}`);
   }
   assert.match(index, /<fieldset data-editor-when="one" hidden>/, "the one-look group waits for its mode");

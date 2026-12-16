@@ -152,7 +152,9 @@ the dark side, a light one to the light side, a section to the repository
 card, a stars chart off the year in review to the profile card, or to the
 repository card when the year is on its own, which hides the profile card): when the
 light side was Daylight for every dark look, a click that changed nothing on
-screen read as a bug (2026-10-19).
+screen read as a bug (2026-10-19). For the same reason, a choice that
+changes the card brings the Card tab back over the Workflow or README embed
+tab beside it (the refresh, which changes only the code, does not).
 Reveals move only `translate`, `scale` and `opacity`, every hiding rule
 requires `data-armed`, and the page loads nothing from another host. Buttons
 are flat pills with no border: a gradient under a transparent border repeats

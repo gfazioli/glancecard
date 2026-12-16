@@ -519,6 +519,9 @@ function wire(doc) {
   const ownSwatch = panel.querySelector("[data-light-swatch]");
   const daylightPick = panel.querySelector("[data-light-daylight]");
   const cardPicks = [...doc.querySelectorAll('[data-preview-bar] input[name="preview-card"]')];
+  // Beside the choices, one tab at a time: the card, the workflow or the embed.
+  const cardTab = doc.querySelector('input[name="view-pane"][value="card"]');
+  let drawn = null;
 
   function render(changed = false) {
     const mode = value("editor-mode") === "one" ? "one" : "follow";
@@ -571,20 +574,24 @@ function wire(doc) {
     panel.dataset.side = sideOf;
     const choice = { mode, dark: value("editor-dark"), light: value("editor-light") ?? DEFAULT.light, look: value("editor-look") };
     const look = previewLook(choice, sideOf);
-    preview(
-      {
-        mode,
-        dark: choice.dark,
-        side: sideOf,
-        card,
-        look,
-        calendar: value("editor-calendar") === "grid" ? "grid" : "chart",
-        stars: value("editor-stars") ?? DEFAULT.stars,
-        sections: p.sections,
-        file: previewFile(p, card, sideOf),
-      },
-      changed,
-    );
+    const shown = {
+      mode,
+      dark: choice.dark,
+      side: sideOf,
+      card,
+      look,
+      calendar: value("editor-calendar") === "grid" ? "grid" : "chart",
+      stars: value("editor-stars") ?? DEFAULT.stars,
+      sections: p.sections,
+      file: previewFile(p, card, sideOf),
+    };
+    // A choice that changes the card brings the Card tab back over the
+    // workflow or the embed, where the change would not show; one that only
+    // changes the code (the refresh) leaves the tab as it is. Focus stays.
+    const key = JSON.stringify(shown);
+    if (changed && drawn !== null && key !== drawn && cardTab) cardTab.checked = true;
+    drawn = key;
+    preview(shown, changed);
   }
 
   panel.addEventListener("change", (event) => {
