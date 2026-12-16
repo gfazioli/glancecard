@@ -131,7 +131,9 @@ Looks table and old release notes show them from there. Five blocks in
 `site/index.html` are copies that a test holds to their source: the springs
 (`scripts/springs.js`, the sibling sites' sampler), the one-paste prompt, the
 by-hand workflow and the README embed (the README's), and the publisher line
-(octoscope's). A release bumps the version in all of them. The setup editor
+(octoscope's). None of them carries the version: since 1.0.0 the README and
+the site say `@v1`, and a release bumps only `package.json` and `CHANGELOG.md`.
+The setup editor
 (`site/editor.js`) rewrites the prompt, the workflow and the embed at runtime
 from exclusive choices (a card that follows the reader's theme, one dark look
 and on the light side its own light side or Daylight; or one look always,
