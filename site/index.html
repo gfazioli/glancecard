@@ -1229,10 +1229,9 @@
         .preview img {
           box-shadow: none;
         }
-        /* A choice reached with Tab comes out from under the sticky card:
-           the bar's 61px, the card and its 10px above and below. */
-        .editor input,
-        .editor select {
+        /* Whatever Tab reaches after the card comes out from under it: the
+           bar's 61px, the card and its 10px above and below. */
+        :is(.preview-foot, .editor, .editor-out) :is(a, button, input, select, summary) {
           scroll-margin-top: calc(89px + min(36vh, 340px));
         }
         .preview-foot {
