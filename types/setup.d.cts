@@ -52,17 +52,20 @@ export interface Choice {
   calendar?: string;
   stars?: string;
   sections?: string[];
-  /** The year in review too, `year.svg`, in the same looks. */
-  year?: boolean;
+  /** The year in review too, `year.svg`, in the same looks: `true` after the profile card, `"alone"` in its place in the profile README. The workflow is the same. */
+  year?: boolean | "alone";
   refresh?: Refresh;
 }
 
-export const DEFAULT: Required<Omit<Choice, "refresh">>;
+/** The untouched choice; its `year` is `false`, typed as it was before `"alone"`. */
+export const DEFAULT: Required<Omit<Choice, "refresh" | "year">> & { year: boolean };
 
 /** What a choice writes: each input line (null where the default needs none), the themes, the embed. */
 export interface Plan {
   /** `"true"` with the year in review; null or absent without it. */
   year?: "true" | null;
+  /** With the year in review on its own: the prompt's profile README shows the year card alone. Absent otherwise. */
+  yearAlone?: true;
   theme: string | null;
   sections: string | null;
   calendar: string | null;

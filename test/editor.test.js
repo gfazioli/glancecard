@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileNames as runFileNames, parseThemes as runParseThemes } from "../src/run.js";
@@ -333,12 +334,23 @@ test("the line under an embed says how often the card is refreshed", () => {
 // ─── The year in review ───
 
 const YEAR_STEP4 = (inner) => STEP4(inner, "my profile card and my year in review to my profile README where they fit best");
+const ALONE_STEP4 = (inner) => STEP4(inner, "my year in review to my profile README where it fits best");
+/** The profile card's and the year card's <picture> in the prompt's step 4, for the default looks. */
+const PROFILE_PICTURE = `   <picture>
+     <source media="(prefers-color-scheme: dark)" srcset="glancecard/profile-dark.svg">
+     <img src="glancecard/profile-light.svg" width="880" alt="<login>'s GitHub activity">
+   </picture>`;
+const YEAR_PICTURE = `   <picture>
+     <source media="(prefers-color-scheme: dark)" srcset="glancecard/year-dark.svg">
+     <img src="glancecard/year-light.svg" width="880" alt="<login>'s year in review">
+   </picture>`;
 
 test("the year in review, untouched, writes nothing: off is the README's blocks", () => {
   assert.equal(DEFAULT.year, false);
   assert.equal(plan().year, null);
   assert.deepEqual(plan({ year: false }), plan());
-  assert.throws(() => plan({ year: "yes" }), /year is true or false/);
+  assert.throws(() => plan({ year: "yes" }), /year is true, false or "alone", not "yes"/);
+  assert.throws(() => plan({ year: "true" }), /year is true, false or "alone"/);
 });
 
 test("the year in review, on: one more input, the profile card's check and embed gain the year's", () => {
@@ -350,14 +362,7 @@ test("the year in review, on: one more input, the profile card's check and embed
   assert.ok(out.includes("check that glancecard/profile-dark.svg and glancecard/year-dark.svg are now on the default branch."));
   assert.ok(
     out.includes(
-      YEAR_STEP4(`   <picture>
-     <source media="(prefers-color-scheme: dark)" srcset="glancecard/profile-dark.svg">
-     <img src="glancecard/profile-light.svg" width="880" alt="<login>'s GitHub activity">
-   </picture><br>
-   <picture>
-     <source media="(prefers-color-scheme: dark)" srcset="glancecard/year-dark.svg">
-     <img src="glancecard/year-light.svg" width="880" alt="<login>'s year in review">
-   </picture>`),
+      YEAR_STEP4(`${PROFILE_PICTURE}<br>\n${YEAR_PICTURE}`),
     ),
   );
   // The repositories' pull requests are the repository cards' only, in the profile card's embed.
@@ -402,6 +407,81 @@ test("the year in review wears the looks the profile card wears, and its line go
     embed(EMBED, one),
     `<img src="glancecard/your-repo.svg" width="880" alt="your-repo at a glance"><br>\n<img src="glancecard/year.svg" width="880" alt="your-login's year in review"><br>\n${CREDIT.replace("daily", "weekly")}`,
   );
+});
+
+/** `text` with its one `from` replaced by `to`. */
+const once = (text, from, to) => {
+  assert.equal(text.split(from).length, 2, `once: ${from.slice(0, 60)}`);
+  return text.replace(from, () => to);
+};
+
+test("the year in review on its own: the same workflow and embed, the year card alone in the profile README", () => {
+  const alone = plan({ year: "alone" });
+  const both = plan({ year: true });
+  assert.deepEqual(alone, { ...both, yearAlone: true });
+  assert.ok(!("yearAlone" in both) && !("yearAlone" in plan()), "a boolean's plan has no new field");
+  assert.equal(workflow(YAML, alone), workflow(YAML, both));
+  // The profile card is never in "Show a card": the year card follows the repository card there, as with the profile card.
+  assert.equal(embed(EMBED, alone), embed(EMBED, both));
+
+  const out = prompt(PROMPT, alone);
+  let want = prompt(PROMPT, both);
+  want = once(want, "check that glancecard/profile-dark.svg and glancecard/year-dark.svg are now", "check that glancecard/year-dark.svg is now");
+  want = once(
+    want,
+    YEAR_STEP4(`${PROFILE_PICTURE}<br>\n${YEAR_PICTURE}`),
+    ALONE_STEP4(YEAR_PICTURE),
+  );
+  // One <picture> above: the repositories' pull requests take that one, pointed at their own files.
+  want = once(want, "with the profile card's <picture> pointing at", "with the same <picture> pointing at");
+  assert.equal(out, want);
+  assert.ok(out.includes("             time-zone: <zone>\n             year: true\n\n   Then make sure"));
+  assert.ok(!out.includes("glancecard/profile"), "no profile card to add, nor to check");
+  assert.equal(out.match(/glancecard\/year/g).length, 3, "the check and the year's <picture>, nowhere else");
+
+  // The README's embed for the year in review is the one the prompt adds.
+  const yearSection = readme.split("## The year in review")[1].split("\n## ")[0];
+  const step4 = out.split("then commit and push:\n\n")[1].split("\n\n5.")[0];
+  assert.equal(step4.replace(/^ {3}/gm, "").replaceAll("<login>", "your-login"), yearSection.match(/```html\n([\s\S]*?)\n```/)[1]);
+
+  // A plan with its year taken out by hand is a plan without it, whatever it was.
+  assert.equal(prompt(PROMPT, { ...alone, year: null }), prompt(PROMPT, plan()));
+  assert.equal(embed(EMBED, { ...alone, year: null }), embed(EMBED, plan()));
+});
+
+test("the year in review on its own wears the looks, in a <picture> or one <img>", () => {
+  const nebula = prompt(PROMPT, plan({ dark: "nebula", year: "alone" }));
+  assert.ok(nebula.includes("check that glancecard/year-nebula.svg is now"));
+  assert.ok(nebula.includes(`srcset="glancecard/year-nebula.svg">\n     <img src="glancecard/year-nebula-light.svg" width="880" alt="<login>'s year in review">\n   </picture><br>\n   <sub>`));
+  assert.ok(nebula.includes(`with the same <picture> pointing at ${RAW}<name>-nebula.svg and -nebula-light.svg, and the same line under it.`));
+
+  const one = plan({ mode: "one", look: "daylight", year: "alone", refresh: { often: "week", utcHour: 5, zone: null } });
+  const q = prompt(PROMPT, one);
+  assert.ok(q.includes("check that glancecard/year.svg is now"));
+  assert.ok(
+    q.replace("· refreshed weekly", "· refreshed daily").includes(ALONE_STEP4(`   <img src="glancecard/year.svg" width="880" alt="<login>'s year in review">`)),
+  );
+  assert.ok(q.includes(`with the same <img> pointing at ${RAW}<name>.svg, and the same line under it.`));
+  assert.ok(!q.includes("glancecard/profile"));
+  assert.equal(embed(EMBED, one), embed(EMBED, plan({ mode: "one", look: "daylight", year: true, refresh: { often: "week", utcHour: 5, zone: null } })));
+  assert.equal(previewFile(plan({ dark: "nebula", year: "alone" }), "year", "light"), "year-nebula-light.svg");
+});
+
+test("a year true or false writes what 1.1.1 wrote, byte for byte", () => {
+  // Recorded from 1.1.1's editor and README blocks: the Raycast extension and older callers pass booleans.
+  const was = JSON.parse(readFileSync(new URL("./fixtures/editor-1.1.1.json", import.meta.url), "utf8"));
+  const sha = (text) => createHash("sha256").update(text).digest("hex");
+  assert.deepEqual([...new Set(was.cases.map((c) => c.choice.year))], [false, true]);
+  assert.equal(was.cases.length, 16);
+  for (const { choice, plan: then, sha256 } of was.cases) {
+    const at = choice.refresh?.date;
+    const p = plan(at ? { ...choice, refresh: { ...choice.refresh, date: new Date(at) } } : choice);
+    const name = JSON.stringify(choice);
+    assert.deepEqual(p, then, `${name}: the plan`);
+    assert.equal(sha(prompt(was.blocks.prompt, p)), sha256.prompt, `${name}: the prompt`);
+    assert.equal(sha(workflow(was.blocks.workflow, p)), sha256.workflow, `${name}: the workflow`);
+    assert.equal(sha(embed(was.blocks.embed, p)), sha256.embed, `${name}: the embed`);
+  }
 });
 
 test("the card beside the choices: the year in review's file and alt", () => {

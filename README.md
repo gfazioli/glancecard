@@ -245,6 +245,16 @@ year: true
 
 `year-dark.svg` and `year-light.svg` (`year.svg` with one theme) always show the last year worth looking back on, so a README can point at them for good. Once a year is over, the same card is written under its year's name too, `year-2026-dark.svg` and its light side: they stop changing when the next December comes, one file a year to keep.
 
+In the profile README, where the cards are committed, in the profile card's place; under the profile card instead, only the `<picture>`, after that card's `<picture>` and a `<br>`:
+
+```html
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="glancecard/year-dark.svg">
+  <img src="glancecard/year-light.svg" width="880" alt="your-login's year in review">
+</picture><br>
+<sub>Made with <a href="https://github.com/gfazioli/glancecard">glancecard</a> · refreshed daily</sub>
+```
+
 Ten tiles (contributions, commits, pull requests, issues, reviews, releases, new repositories, stars earned, active days and the longest streak), the year's contributions as a chart or as GitHub's calendar (`calendar`), month by month, the repositories the commits went to and their languages, weighed by those commits. On a screen it moves for a few seconds as it loads: a light crosses the year, a bright dash runs along the chart or a wave along the calendar from January to December, the months lift one after the other; while the year is still on, a ring keeps widening from today. Every part is drawn at every instant, so a viewer that plays nothing shows the whole card. On paper and on the Workbench nothing moves, nor for a reader who asks for less motion. Like the profile card's, every number is public except the contributions, which GitHub counts for the token's viewer.
 
 ## Preview from a terminal
