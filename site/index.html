@@ -1054,8 +1054,9 @@
       /* A row of looks is a row of swatches, thirteen to a line: the chip
          is its swatch alone, and its name is written once, at the end of
          the row's heading, for the look that is chosen or, while the
-         pointer is on another, for that one. The radio keeps its name for
-         a screen reader, and stays where its swatch is. */
+         pointer is on another, for that one. The other names are only
+         transparent, not gone, so each radio keeps its name for a screen
+         reader; the radio stays where its swatch is. */
       .swatches {
         display: grid;
         grid-template-columns: repeat(13, minmax(0, 1fr));
@@ -1105,21 +1106,21 @@
         position: absolute;
         top: 9px;
         right: 12px;
-        display: none;
+        opacity: 0;
         color: var(--muted);
         font-size: 12.5px;
         line-height: 1.5;
         pointer-events: none;
       }
       .swatches .pick input:checked + .chip .look-name {
-        display: block;
+        opacity: 1;
         color: var(--text);
       }
       .swatches:has(.pick:hover) .pick:not(:hover) .look-name {
-        display: none;
+        opacity: 0;
       }
       .swatches .pick:hover .look-name {
-        display: block;
+        opacity: 1;
       }
       /* What the notes under each choice said, folded, in the FAQ's own
          disclosure, smaller: closed, the editor is one window tall. */
@@ -1210,8 +1211,10 @@
           order: 1;
           flex-wrap: wrap;
         }
+        /* A third of the window, never more than 340px, so a phone on its
+           side keeps room for the choices under it. */
         .preview {
-          height: clamp(220px, 36vh, 340px);
+          height: min(36vh, 340px);
           order: 2;
           position: sticky;
           top: 61px;
@@ -1225,6 +1228,12 @@
         }
         .preview img {
           box-shadow: none;
+        }
+        /* A choice reached with Tab comes out from under the sticky card:
+           the bar's 61px, the card and its 10px above and below. */
+        .editor input,
+        .editor select {
+          scroll-margin-top: calc(89px + min(36vh, 340px));
         }
         .preview-foot {
           order: 3;
