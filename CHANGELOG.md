@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 — 2026-12-16
+
+**The year in review on its own, and a setup editor that fits one window.**
+
+- The year in review is now three choices in the site's setup editor: off, with the profile card, or on its own. On its own, the workflow is the same, `year: true`; the one-paste prompt asks to add only the year card to your profile README, in the same looks, and checks that `year-*.svg` was drawn; the *Show a card* embed is unchanged, the repository card and then the year card. The README's *The year in review* now also shows the embed for the year card alone.
+- The same choice is in the library: `plan({ year: "alone" })` in `glancecard/setup`, and the plan gains `yearAlone: true`. `true` and `false` write byte for byte what 1.1.1 wrote, so code written for 1.1.1 keeps working as it did.
+- A compact setup editor. On a desktop window the choices now fit one window: at 1440x900 the editor is 809 px tall instead of 1,425, and the card, the workflow and the README embed sit beside them as tabs (Card, Workflow, README embed), in a column that stays in view. A choice that changes the card brings the Card tab back. The looks are swatch rows, with the chosen or hovered look's name shown, the year in review reads *off*, *with profile* or *alone*, and the notes are folded into *About these choices*.
+- At 900 px of window width and narrower, the editor is one column and the card stays at the top of the window while you choose, so a click always shows its effect.
+- Every card is drawn exactly as in 1.1.1, and every `@v1` workflow keeps running as it does: nothing to change in a workflow.
+
 ## 1.1.1 — 2026-12-15
 
 **Your year in review, one choice away in the editor.**
