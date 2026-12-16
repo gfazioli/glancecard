@@ -149,11 +149,13 @@ export const fileNames = (base, themes) => (themes.length > 1 ? themes.map((t) =
  * - `one` is one look and one file, `<name>.svg`, in a plain <img>.
  * - `sections` are listed in the card's order, and only when some are left
  *   out: the action reads an empty list as all of them, so one must stay.
- * - `year` adds the year in review, `year.svg`, in the same looks.
+ * - `year` adds the year in review, `year.svg`, in the same looks: `true`
+ *   after the profile card, `"alone"` in its place in the profile README.
+ *   The workflow is the same; a boolean writes what it always did.
  */
 export function plan({ mode = DEFAULT.mode, dark = DEFAULT.dark, light = DEFAULT.light, look = DEFAULT.look, calendar = DEFAULT.calendar, stars = DEFAULT.stars, sections = DEFAULT.sections, year = DEFAULT.year, refresh = DEFAULT_REFRESH } = {}) {
   if (!STARS.includes(stars)) throw new Error(`editor: no stars chart "${stars}"`);
-  if (typeof year !== "boolean") throw new Error(`editor: year is true or false, not "${year}"`);
+  if (![false, true, "alone"].includes(year)) throw new Error(`editor: year is true, false or "alone", not "${year}"`);
   const unknown = sections.filter((s) => !SECTIONS.includes(s));
   if (unknown.length) throw new Error(`editor: no section "${unknown.join(", ")}"`);
   if (!sections.length) throw new Error("editor: one section at least");
@@ -184,6 +186,8 @@ export function plan({ mode = DEFAULT.mode, dark = DEFAULT.dark, light = DEFAULT
   }
   return {
     year: year ? "true" : null,
+    // Absent unless chosen, so a boolean's plan is what it always was.
+    ...(year === "alone" && { yearAlone: true }),
     theme: value === "both" ? null : value,
     sections: shown.length === SECTIONS.length ? null : shown.join(", "),
     calendar: calendar === "grid" ? "grid" : null,
@@ -234,12 +238,14 @@ function embedOf(snippet, base, p, card = base) {
   return swap(snippet, picture, `${indent}${swap(img, lightSrc, `src="glancecard/${fileOf(p, card, p.embed.look)}"`)}`);
 }
 
-/** `base`'s card for the choice, and with the year on the year card after it, in the same look, with its own alt. */
-function cardsOf(picture, base, p, alt, yearAlt) {
-  const card = embedOf(picture, base, p);
-  if (!p.year) return card;
-  return `${card}<br>\n${swap(embedOf(picture, base, p, "year"), `alt="${alt}"`, `alt="${yearAlt}"`)}`;
+/** `cards` from `base`'s <picture>, one under the other: `base`'s card for the choice, or the year card in the same look, with its own alt. */
+function cardsOf(picture, base, p, cards, alt, yearAlt) {
+  const year = () => swap(embedOf(picture, base, p, "year"), `alt="${alt}"`, `alt="${yearAlt}"`);
+  return cards.map((card) => (card === "year" ? year() : embedOf(picture, base, p))).join("<br>\n");
 }
+
+/** Whether the year in review stands alone in the profile README, where the profile card would be. */
+const yearAlone = (p) => Boolean(p.year && p.yearAlone);
 
 /** The "Made with glancecard" line under an embed, saying how often the card is refreshed. */
 const credit = (text, p) => swap(text, "· refreshed daily</sub>", `· refreshed ${p.refresh.cadence}</sub>`);
@@ -252,10 +258,15 @@ export function workflow(yaml, p) {
   return swap(out, `    - cron: "30 5 * * *" # every day`, `    - cron: "${p.refresh.cron}" # ${p.refresh.comment}`);
 }
 
-/** The README's "Show a card" embed, for the choice, and the year card's after it when the year is on. */
+/**
+ * The README's "Show a card" embed, for the choice, and the year card's after
+ * it when the year is on: the profile card is never in it, so the year on its
+ * own changes nothing here.
+ */
 export function embed(snippet, p) {
   const [picture] = snippet.match(PICTURE);
-  return credit(swap(snippet, picture, cardsOf(picture, "your-repo", p, "your-repo at a glance", "your-login's year in review")), p);
+  const cards = p.year ? ["your-repo", "year"] : ["your-repo"];
+  return credit(swap(snippet, picture, cardsOf(picture, "your-repo", p, cards, "your-repo at a glance", "your-login's year in review")), p);
 }
 
 /** The README's one-paste prompt, for the choice. */
@@ -267,19 +278,23 @@ export function prompt(text, p) {
   // A zone picked on the page is written in; otherwise the agent reads the machine's.
   if (picked) out = swap(out, "filling in my login, the repositories (one per line) and this machine's IANA time zone:", "filling in my login and the repositories (one per line):");
 
+  // The cards the profile README gets: the profile card, the year in review after it, or the year on its own.
+  const cards = yearAlone(p) ? ["year"] : p.year ? ["profile", "year"] : ["profile"];
+  const two = cards.length > 1;
   const check = (card) => `glancecard/${previewFile(p, card, "dark")}`;
-  out = swap(out, "check that glancecard/profile-dark.svg is now", p.year ? `check that ${check("profile")} and ${check("year")} are now` : `check that ${check("profile")} is now`);
+  out = swap(out, "check that glancecard/profile-dark.svg is now", `check that ${cards.map(check).join(" and ")} ${two ? "are" : "is"} now`);
 
   const picture = out.match(/^ *<picture>\n[\s\S]*?glancecard\/profile-dark\.svg[\s\S]*?<\/picture>/m)?.[0];
   if (!picture) throw new Error("editor: the profile card's <picture> is not in the prompt");
-  if (p.year) out = swap(out, "Add my profile card to my profile README where it fits best", "Add my profile card and my year in review to my profile README where they fit best");
-  out = credit(swap(out, picture, cardsOf(picture, "profile", p, "<login>'s GitHub activity", "<login>'s year in review")), p);
+  const mine = { profile: "my profile card", year: "my year in review" };
+  out = swap(out, "Add my profile card to my profile README where it fits best", `Add ${cards.map((c) => mine[c]).join(" and ")} to my profile README where ${two ? "they fit" : "it fits"} best`);
+  out = credit(swap(out, picture, cardsOf(picture, "profile", p, cards, "<login>'s GitHub activity", "<login>'s year in review")), p);
 
   const raw = "https://raw.githubusercontent.com/<login>/<login>/<default branch>/glancecard/";
   const pair = `with the same <picture> pointing at ${raw}<name>-dark.svg and -light.svg,`;
   const name = (look) => fileOf(p, "<name>", look);
-  // With the year above it too, the repositories' card is the profile card's embed, not both.
-  const same = p.year ? "the profile card's" : "the same";
+  // With the year under it, the repositories' card is the profile card's embed, not both.
+  const same = two ? "the profile card's" : "the same";
   return swap(
     out,
     pair,
@@ -503,8 +518,7 @@ function wire(doc) {
   const ownName = panel.querySelector("[data-light-name]");
   const ownSwatch = panel.querySelector("[data-light-swatch]");
   const daylightPick = panel.querySelector("[data-light-daylight]");
-  const yearBox = panel.querySelector('input[name="editor-year"]');
-  const yearCard = doc.querySelector("[data-preview-year]");
+  const cardPicks = [...doc.querySelectorAll('[data-preview-bar] input[name="preview-card"]')];
 
   function render(changed = false) {
     const mode = value("editor-mode") === "one" ? "one" : "follow";
@@ -528,7 +542,8 @@ function wire(doc) {
       calendar: value("editor-calendar"),
       stars: value("editor-stars") ?? DEFAULT.stars,
       sections: sectionBoxes().length ? sectionBoxes().filter((b) => b.checked).map((b) => b.value) : SECTIONS,
-      year: Boolean(yearBox?.checked),
+      // Off, with the profile card, or on its own.
+      year: { with: true, alone: "alone" }[value("editor-year")] ?? false,
       refresh: refresh.touched ? { often, utcHour: refresh.utcHour, zone: refresh.zone, explicit: refresh.explicit } : DEFAULT_REFRESH,
     });
     promptEl.textContent = prompt(base.prompt, p);
@@ -543,9 +558,13 @@ function wire(doc) {
         ? refreshNote({ often, utcHour: refresh.utcHour, zone: refresh.zone })
         : `Detected ${detected}. Change any of these and the workflow also says time-zone: ${detected}.`;
     }
-    // The year in review is a card to show only while it is chosen.
-    if (yearCard) yearCard.hidden = !p.year;
-    if (!p.year && pickedIn("preview-card") === "year") pick("preview-card", "profile");
+    // The cards to show: the year in review only while it is chosen, the
+    // profile card unless the year is on its own. One no longer offered
+    // turns to the first that is.
+    const offered = { profile: !yearAlone(p), repo: true, year: Boolean(p.year) };
+    for (const input of cardPicks) input.closest("label").hidden = !offered[input.value];
+    const first = cardPicks.find((input) => offered[input.value]);
+    if (first && !offered[pickedIn("preview-card")]) pick("preview-card", first.value);
     const card = pickedIn("preview-card") ?? "profile";
     const sideOf = pickedIn("preview-side") === "light" ? "light" : "dark";
     // The looks' two rows: the one the card shows is marked.
@@ -573,12 +592,13 @@ function wire(doc) {
     // A choice the card on show would not draw turns it to the card that
     // does: a dark look to the dark side, a light one to the light side, a
     // section to the repository card (the profile card has the stars only),
-    // a stars chart off the year in review to the profile card, and the year
-    // in review, chosen, to its own card.
+    // a stars chart off the year in review to the profile card (or, the year
+    // on its own, the first card offered), and the year in review, chosen, to
+    // its own card.
     if (t.name === "editor-dark") pick("preview-side", "dark");
     if (t.name === "editor-light") pick("preview-side", "light");
     if (t.name === "editor-stars" && pickedIn("preview-card") === "year") pick("preview-card", "profile");
-    if (t === yearBox && t.checked) pick("preview-card", "year");
+    if (t.name === "editor-year" && t.value !== "off") pick("preview-card", "year");
     if (t.name === "editor-sections") {
       // The action reads no sections as all of them: the last one stays.
       if (!sectionBoxes().some((b) => b.checked)) t.checked = true;
@@ -613,12 +633,13 @@ function wire(doc) {
   });
   // A choice already picked sends no change when it is clicked again, but
   // the click still asks to see it: a look its side, a stars chart a card
-  // that draws one.
+  // that draws one, the year in review its card.
   panel.addEventListener("click", (event) => {
     const t = event.target;
     const side = { "editor-dark": "dark", "editor-light": "light" }[t.name];
     if (side && pickedIn("preview-side") !== side) pick("preview-side", side);
     else if (t.name === "editor-stars" && pickedIn("preview-card") === "year") pick("preview-card", "profile");
+    else if (t.name === "editor-year" && t.value !== "off" && pickedIn("preview-card") !== "year") pick("preview-card", "year");
     else return;
     render(true);
   });

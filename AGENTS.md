@@ -139,14 +139,18 @@ dark or light; and the refresh,
 whose hour is a UTC hour offered under its local time, so an untouched editor
 keeps the README's `30 5 * * *`; and the repository card's sections,
 checkboxes written only when some are left out, never none, since the action
-reads an empty list as all; and the year in review, off unless chosen, which
-adds `year: true` and the year card's `<picture>` after the profile card's in
-the prompt and after the repository card's in the embed) by exact-string swaps
+reads an empty list as all; and the year in review, off unless chosen, with
+the profile card or on its own (`year: "alone"`), which adds `year: true` and
+the year card's `<picture>` after the repository card's in the embed, and in
+the prompt after the profile card's or, on its own, in its place; a boolean
+`year` writes what 1.1.1 wrote, held by `test/fixtures/editor-1.1.1.json`) by
+exact-string swaps
 that must find their anchor once: change the README's wording there and
 `test/editor.test.js` says which anchor moved. A choice the card on show
 would not draw turns the preview to the card that draws it (a dark look to
 the dark side, a light one to the light side, a section to the repository
-card, a stars chart off the year in review to the profile card): when the
+card, a stars chart off the year in review to the profile card, or to the
+repository card when the year is on its own, which hides the profile card): when the
 light side was Daylight for every dark look, a click that changed nothing on
 screen read as a bug (2026-10-19).
 Reveals move only `translate`, `scale` and `opacity`, every hiding rule

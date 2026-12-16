@@ -1,0 +1,630 @@
+{
+  "about": "What site/editor.js wrote in 1.1.1 for a year true or false: the README blocks it read and, per choice (a refresh's date as ISO), the plan and the sha256 of each text. From `git show v1.1.1:site/editor.js` and `git show v1.1.1:README.md`.",
+  "blocks": {
+    "prompt": "Set up glancecard for me (https://github.com/gfazioli/glancecard): it renders SVG cards of my GitHub profile and of my repositories once a day, with a GitHub Action, for my READMEs.\n\nRepositories that get a card: <owner/name, owner/name — or leave this line as it is, and pick my 3 most-starred public repositories that are not forks>\n\nUse the gh CLI; if it is missing or not signed in, stop and tell me how to fix it. Show me every diff and wait for my OK before each push.\n\n1. Find my login with `gh api user --jq .login`. The cards will live in my profile repository, <login>/<login>: clone it into a temporary folder and note its default branch. If it does not exist, stop and ask me before creating it.\n\n2. Add .github/workflows/glancecard.yml with exactly this content, filling in my login, the repositories (one per line) and this machine's IANA time zone:\n\n   name: glancecard\n   on:\n     schedule:\n       - cron: \"30 5 * * *\"\n     workflow_dispatch:\n   permissions:\n     contents: write\n   jobs:\n     cards:\n       runs-on: ubuntu-latest\n       timeout-minutes: 10\n       steps:\n         - uses: actions/checkout@v7\n         - uses: gfazioli/glancecard@v1\n           with:\n             profile: <login>\n             repos: |\n               <owner/name>\n             time-zone: <zone>\n\n   Then make sure .github/dependabot.yml keeps the action up to date: if the file is missing, create it with exactly this; if it exists, add the github-actions entry to its updates:\n\n   version: 2\n   updates:\n     - package-ecosystem: github-actions\n       directory: /\n       schedule:\n         interval: weekly\n\n   Commit both as \"ci: render glancecard cards\" and push.\n\n3. Run it once with `gh workflow run glancecard.yml -R <login>/<login>`, follow it with `gh run watch`, and check that glancecard/profile-dark.svg is now on the default branch. If the run fails, show me its log and stop.\n\n4. Add my profile card to my profile README where it fits best (ask me if unsure), then commit and push:\n\n   <picture>\n     <source media=\"(prefers-color-scheme: dark)\" srcset=\"glancecard/profile-dark.svg\">\n     <img src=\"glancecard/profile-light.svg\" width=\"880\" alt=\"<login>'s GitHub activity\">\n   </picture><br>\n   <sub>Made with <a href=\"https://github.com/gfazioli/glancecard\">glancecard</a> · refreshed daily</sub>\n\n5. For each repository above, open a pull request that adds its card right under the README's title, with the same <picture> pointing at https://raw.githubusercontent.com/<login>/<login>/<default branch>/glancecard/<name>-dark.svg and -light.svg, and the same line under it. Don't merge them: give me their links.\n\nChange nothing else, and add no tokens or secrets: the workflow uses the token GitHub Actions already provides.",
+    "workflow": "# .github/workflows/glancecard.yml\nname: glancecard\n\non:\n  schedule:\n    - cron: \"30 5 * * *\" # every day\n  workflow_dispatch:\n\npermissions:\n  contents: write\n\njobs:\n  cards:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v7\n      - uses: gfazioli/glancecard@v1\n        with:\n          profile: your-login\n          repos: |\n            your-login/your-repo\n            your-login/another-repo",
+    "embed": "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"glancecard/your-repo-dark.svg\">\n  <img src=\"glancecard/your-repo-light.svg\" width=\"880\" alt=\"your-repo at a glance\">\n</picture><br>\n<sub>Made with <a href=\"https://github.com/gfazioli/glancecard\">glancecard</a> · refreshed daily</sub>"
+  },
+  "cases": [
+    {
+      "choice": {
+        "year": false
+      },
+      "plan": {
+        "year": null,
+        "theme": null,
+        "sections": null,
+        "calendar": null,
+        "stars": null,
+        "themes": [
+          "dark",
+          "light"
+        ],
+        "embed": {
+          "picture": true,
+          "dark": "dark",
+          "light": "light"
+        },
+        "season": null,
+        "seasonPaired": false,
+        "refresh": {
+          "cron": "30 5 * * *",
+          "comment": "every day",
+          "cadence": "daily",
+          "zone": null,
+          "promptZone": null
+        }
+      },
+      "sha256": {
+        "prompt": "15081414ecefe5284ede9c6a4cf1a71b86fd3dbc53be6afcdb13cee4828a0412",
+        "workflow": "1948d521b4861d6f9b231d89e2865affaf80e126e35372cd91139eb5fb61532b",
+        "embed": "8e0c4316d492a2d42833a1006a1bb49623f787cfcf771e654fdf4f4ba1c9968c"
+      }
+    },
+    {
+      "choice": {
+        "dark": "nebula",
+        "calendar": "grid",
+        "stars": "smooth",
+        "sections": [
+          "hero",
+          "stars",
+          "commits"
+        ],
+        "year": false
+      },
+      "plan": {
+        "year": null,
+        "theme": "nebula, nebula-light",
+        "sections": "hero, stars, commits",
+        "calendar": "grid",
+        "stars": "smooth",
+        "themes": [
+          "nebula",
+          "nebula-light"
+        ],
+        "embed": {
+          "picture": true,
+          "dark": "nebula",
+          "light": "nebula-light"
+        },
+        "season": null,
+        "seasonPaired": false,
+        "refresh": {
+          "cron": "30 5 * * *",
+          "comment": "every day",
+          "cadence": "daily",
+          "zone": null,
+          "promptZone": null
+        }
+      },
+      "sha256": {
+        "prompt": "a15ab6ead395c060aa40b42555e82e26c987492ca82f5db432c641df25b6e294",
+        "workflow": "ad30e5eabd8fe6304afdbb309ada67804493ab15a3dfd295b4e9295ea58f87d0",
+        "embed": "02ad9de16ec7f22ac8fb9623f65325b3d34c187073f118b8318ee07c7fa1ad5e"
+      }
+    },
+    {
+      "choice": {
+        "dark": "nebula",
+        "light": "daylight",
+        "year": false
+      },
+      "plan": {
+        "year": null,
+        "theme": "nebula, light",
+        "sections": null,
+        "calendar": null,
+        "stars": null,
+        "themes": [
+          "nebula",
+          "light"
+        ],
+        "embed": {
+          "picture": true,
+          "dark": "nebula",
+          "light": "light"
+        },
+        "season": null,
+        "seasonPaired": false,
+        "refresh": {
+          "cron": "30 5 * * *",
+          "comment": "every day",
+          "cadence": "daily",
+          "zone": null,
+          "promptZone": null
+        }
+      },
+      "sha256": {
+        "prompt": "999aa7a1e300637909bb55567d65d306c34bd93544e75b6cca69484eed3fdbd2",
+        "workflow": "467c0ca9fd7e43fd0b671351e6de5b61a2303e6df7505b04bcb3dd3648e159df",
+        "embed": "c67e67d0b20c993b0d564350a9dfb0e426c08e310de59fdc7fa65b4c371e1b62"
+      }
+    },
+    {
+      "choice": {
+        "dark": "halloween",
+        "year": false
+      },
+      "plan": {
+        "year": null,
+        "theme": "halloween, halloween-light",
+        "sections": null,
+        "calendar": null,
+        "stars": null,
+        "themes": [
+          "halloween",
+          "halloween-light"
+        ],
+        "embed": {
+          "picture": true,
+          "dark": "halloween",
+          "light": "halloween-light"
+        },
+        "season": "halloween",
+        "seasonPaired": true,
+        "refresh": {
+          "cron": "30 5 * * *",
+          "comment": "every day",
+          "cadence": "daily",
+          "zone": null,
+          "promptZone": null
+        }
+      },
+      "sha256": {
+        "prompt": "39663f91b0c1764dfc6f48bd4cd69aac18bf0411bb765cc414fa27dba6d53789",
+        "workflow": "e86c9a30e64b0a0f9b898cccd1887cffdd00f0d5e107206aa8dbcfff8ea90b05",
+        "embed": "2653d5bf72e734258b37b9fb4feb8074303416b231ef73b5e0fb4fe267f392c9"
+      }
+    },
+    {
+      "choice": {
+        "dark": "phosphor-green",
+        "year": false
+      },
+      "plan": {
+        "year": null,
+        "theme": "phosphor-green",
+        "sections": null,
+        "calendar": null,
+        "stars": null,
+        "themes": [
+          "phosphor-green"
+        ],
+        "embed": {
+          "picture": false,
+          "look": "phosphor-green"
+        },
+        "season": null,
+        "seasonPaired": false,
+        "refresh": {
+          "cron": "30 5 * * *",
+          "comment": "every day",
+          "cadence": "daily",
+          "zone": null,
+          "promptZone": null
+        }
+      },
+      "sha256": {
+        "prompt": "f808b8355648aeca8b679e8a12ff4b4740c162bb3b5cd7148c8cb1fd5ad71649",
+        "workflow": "1abaaa8b8479a639f652cf79eff813a3d99d855814e8445386e846318a30c5eb",
+        "embed": "7903e0e2723907f7e2a12c4398e09757f73dd13bfbcdbc9f1755f7216ade0101"
+      }
+    },
+    {
+      "choice": {
+        "mode": "one",
+        "look": "daylight",
+        "refresh": {
+          "often": "week",
+          "utcHour": 5,
+          "zone": null
+        },
+        "year": false
+      },
+      "plan": {
+        "year": null,
+        "theme": "daylight",
+        "sections": null,
+        "calendar": null,
+        "stars": null,
+        "themes": [
+          "daylight"
+        ],
+        "embed": {
+          "picture": false,
+          "look": "daylight"
+        },
+        "season": null,
+        "seasonPaired": false,
+        "refresh": {
+          "cron": "30 5 * * 1",
+          "comment": "every Monday",
+          "cadence": "weekly",
+          "zone": null,
+          "promptZone": null
+        }
+      },
+      "sha256": {
+        "prompt": "e0c107b73c2406922db0e866ae3ec11554960458ecb2da3c30531a9cea40115e",
+        "workflow": "2c6b111574e3e2812b31dc0a837c017295854f7d39c054d73f9fd5cebe6a64e8",
+        "embed": "f5f0fe5f9f2bd8307acef949aabce73561f5f0004bf996f17423e1f9a036fe3c"
+      }
+    },
+    {
+      "choice": {
+        "mode": "one",
+        "look": "workbench",
+        "refresh": {
+          "often": "day",
+          "utcHour": 7,
+          "zone": "Europe/Rome",
+          "explicit": true,
+          "date": "2026-12-16T12:00:00.000Z"
+        },
+        "year": false
+      },
+      "plan": {
+        "year": null,
+        "theme": "workbench",
+        "sections": null,
+        "calendar": null,
+        "stars": null,
+        "themes": [
+          "workbench"
+        ],
+        "embed": {
+          "picture": false,
+          "look": "workbench"
+        },
+        "season": null,
+        "seasonPaired": false,
+        "refresh": {
+          "cron": "30 7 * * *",
+          "comment": "every day",
+          "cadence": "daily",
+          "zone": "Europe/Rome",
+          "promptZone": "Europe/Rome"
+        }
+      },
+      "sha256": {
+        "prompt": "9bf6460fcd0af7682a06ae267524c909e957b29a301458c483f857fe70060b5a",
+        "workflow": "194bcfc57de0fb47bdc05cac5f2719a28702d7e9ed940d219f19357f2f7dc855",
+        "embed": "7903e0e2723907f7e2a12c4398e09757f73dd13bfbcdbc9f1755f7216ade0101"
+      }
+    },
+    {
+      "choice": {
+        "dark": "aurora",
+        "refresh": {
+          "often": "week",
+          "utcHour": 22,
+          "zone": "Asia/Tokyo",
+          "explicit": false,
+          "date": "2026-12-16T12:00:00.000Z"
+        },
+        "year": false
+      },
+      "plan": {
+        "year": null,
+        "theme": "aurora, aurora-light",
+        "sections": null,
+        "calendar": null,
+        "stars": null,
+        "themes": [
+          "aurora",
+          "aurora-light"
+        ],
+        "embed": {
+          "picture": true,
+          "dark": "aurora",
+          "light": "aurora-light"
+        },
+        "season": null,
+        "seasonPaired": false,
+        "refresh": {
+          "cron": "30 22 * * 0",
+          "comment": "every Monday",
+          "cadence": "weekly",
+          "zone": "Asia/Tokyo",
+          "promptZone": null
+        }
+      },
+      "sha256": {
+        "prompt": "b01c8cee4e36d6952d4052c385ae53769766ab3fb1580db820c1ee825dc8ed6d",
+        "workflow": "d7909e322c68b59a994bef42efc216e76f60eb7417aec18df19ab5eb5f42cb03",
+        "embed": "b4450c1c84c814c2e8211714896c995aa7332ee1afd6a46a461c2a1f92fc92cf"
+      }
+    },
+    {
+      "choice": {
+        "year": true
+      },
+      "plan": {
+        "year": "true",
+        "theme": null,
+        "sections": null,
+        "calendar": null,
+        "stars": null,
+        "themes": [
+          "dark",
+          "light"
+        ],
+        "embed": {
+          "picture": true,
+          "dark": "dark",
+          "light": "light"
+        },
+        "season": null,
+        "seasonPaired": false,
+        "refresh": {
+          "cron": "30 5 * * *",
+          "comment": "every day",
+          "cadence": "daily",
+          "zone": null,
+          "promptZone": null
+        }
+      },
+      "sha256": {
+        "prompt": "0103967e00606290fb872bbdf56d0a79783c025fc1d27d794f7d4f351d5ff4c6",
+        "workflow": "1ec5f76f3495770154271cfe8becb0364756e6dc9834e153e8de7949a1ce5a56",
+        "embed": "d35f9336bc54925c4a9f5daa6d95849752ba181328ad218e9d4ca6e814cb4da0"
+      }
+    },
+    {
+      "choice": {
+        "dark": "nebula",
+        "calendar": "grid",
+        "stars": "smooth",
+        "sections": [
+          "hero",
+          "stars",
+          "commits"
+        ],
+        "year": true
+      },
+      "plan": {
+        "year": "true",
+        "theme": "nebula, nebula-light",
+        "sections": "hero, stars, commits",
+        "calendar": "grid",
+        "stars": "smooth",
+        "themes": [
+          "nebula",
+          "nebula-light"
+        ],
+        "embed": {
+          "picture": true,
+          "dark": "nebula",
+          "light": "nebula-light"
+        },
+        "season": null,
+        "seasonPaired": false,
+        "refresh": {
+          "cron": "30 5 * * *",
+          "comment": "every day",
+          "cadence": "daily",
+          "zone": null,
+          "promptZone": null
+        }
+      },
+      "sha256": {
+        "prompt": "ec0e7b0afb554852fafe824e18cfcd63816d5ceea3b23f663d41917ff3190a31",
+        "workflow": "129b40535bb0d85d3abdbb33b7f57e70d661b1a48c690797c1bfa983bbd58e19",
+        "embed": "c1ae370b59effbaceebf44fbb913f63fae5f716ba8220065c121de555545c502"
+      }
+    },
+    {
+      "choice": {
+        "dark": "nebula",
+        "light": "daylight",
+        "year": true
+      },
+      "plan": {
+        "year": "true",
+        "theme": "nebula, light",
+        "sections": null,
+        "calendar": null,
+        "stars": null,
+        "themes": [
+          "nebula",
+          "light"
+        ],
+        "embed": {
+          "picture": true,
+          "dark": "nebula",
+          "light": "light"
+        },
+        "season": null,
+        "seasonPaired": false,
+        "refresh": {
+          "cron": "30 5 * * *",
+          "comment": "every day",
+          "cadence": "daily",
+          "zone": null,
+          "promptZone": null
+        }
+      },
+      "sha256": {
+        "prompt": "f65562867a2c547eaeb83b2618637b78d829a7d70d4024c3ff77f65907bcd4bf",
+        "workflow": "5d1c3f953c919e6cc27899b67a0a1f1161b03ab8e1d1b9e0acb696cc07672d71",
+        "embed": "405025716022d170cf3455a2f2e0198fda73494e429c28cd3ef5831425bda8e5"
+      }
+    },
+    {
+      "choice": {
+        "dark": "halloween",
+        "year": true
+      },
+      "plan": {
+        "year": "true",
+        "theme": "halloween, halloween-light",
+        "sections": null,
+        "calendar": null,
+        "stars": null,
+        "themes": [
+          "halloween",
+          "halloween-light"
+        ],
+        "embed": {
+          "picture": true,
+          "dark": "halloween",
+          "light": "halloween-light"
+        },
+        "season": "halloween",
+        "seasonPaired": true,
+        "refresh": {
+          "cron": "30 5 * * *",
+          "comment": "every day",
+          "cadence": "daily",
+          "zone": null,
+          "promptZone": null
+        }
+      },
+      "sha256": {
+        "prompt": "05cca8ab41f82b22033d839596c0c932b6c528710df54d919ce74dd15f6595c1",
+        "workflow": "c5710fd7f829f9ae4fb33be7d481ac3160556de0f472bb025565dbfd6ac00972",
+        "embed": "9bc350bf40e44b670e96bec97cb50ae8ea32fe5c0c35afbe5541f00c9bf99e12"
+      }
+    },
+    {
+      "choice": {
+        "dark": "phosphor-green",
+        "year": true
+      },
+      "plan": {
+        "year": "true",
+        "theme": "phosphor-green",
+        "sections": null,
+        "calendar": null,
+        "stars": null,
+        "themes": [
+          "phosphor-green"
+        ],
+        "embed": {
+          "picture": false,
+          "look": "phosphor-green"
+        },
+        "season": null,
+        "seasonPaired": false,
+        "refresh": {
+          "cron": "30 5 * * *",
+          "comment": "every day",
+          "cadence": "daily",
+          "zone": null,
+          "promptZone": null
+        }
+      },
+      "sha256": {
+        "prompt": "41a6c742be6d7be42d0044f39524df5f5b1ab35d7e2034d6234ca6b5aa27d7ee",
+        "workflow": "6b10eccb8e468ca55a8ab97308ef5d0c440fec3d185516418de88605f4f18da0",
+        "embed": "536a3669c5047ba36a7575f0fd8230eeae28f26f478d0a8f7bb09218c03be576"
+      }
+    },
+    {
+      "choice": {
+        "mode": "one",
+        "look": "daylight",
+        "refresh": {
+          "often": "week",
+          "utcHour": 5,
+          "zone": null
+        },
+        "year": true
+      },
+      "plan": {
+        "year": "true",
+        "theme": "daylight",
+        "sections": null,
+        "calendar": null,
+        "stars": null,
+        "themes": [
+          "daylight"
+        ],
+        "embed": {
+          "picture": false,
+          "look": "daylight"
+        },
+        "season": null,
+        "seasonPaired": false,
+        "refresh": {
+          "cron": "30 5 * * 1",
+          "comment": "every Monday",
+          "cadence": "weekly",
+          "zone": null,
+          "promptZone": null
+        }
+      },
+      "sha256": {
+        "prompt": "c8354d0c5da2d8a44d62d48becb6cc4ebe57689b521aeadc2b7d5c4e964d74b4",
+        "workflow": "1da1e3ca077f62512749f41ef146b5a86a036bf7de252083759049b292baa039",
+        "embed": "e439a2ee870a983d9aedde11d17c57fa0fd863466b1cbd35739bf2f755d8c260"
+      }
+    },
+    {
+      "choice": {
+        "mode": "one",
+        "look": "workbench",
+        "refresh": {
+          "often": "day",
+          "utcHour": 7,
+          "zone": "Europe/Rome",
+          "explicit": true,
+          "date": "2026-12-16T12:00:00.000Z"
+        },
+        "year": true
+      },
+      "plan": {
+        "year": "true",
+        "theme": "workbench",
+        "sections": null,
+        "calendar": null,
+        "stars": null,
+        "themes": [
+          "workbench"
+        ],
+        "embed": {
+          "picture": false,
+          "look": "workbench"
+        },
+        "season": null,
+        "seasonPaired": false,
+        "refresh": {
+          "cron": "30 7 * * *",
+          "comment": "every day",
+          "cadence": "daily",
+          "zone": "Europe/Rome",
+          "promptZone": "Europe/Rome"
+        }
+      },
+      "sha256": {
+        "prompt": "a9033426d2263be5b2a6417e04b24bce23a6c8dec3c57a134e9a15895531ab40",
+        "workflow": "208619b47bbd8750715912ac003ced2c23821c1a17d1bb029c1c9792867536d5",
+        "embed": "536a3669c5047ba36a7575f0fd8230eeae28f26f478d0a8f7bb09218c03be576"
+      }
+    },
+    {
+      "choice": {
+        "dark": "aurora",
+        "refresh": {
+          "often": "week",
+          "utcHour": 22,
+          "zone": "Asia/Tokyo",
+          "explicit": false,
+          "date": "2026-12-16T12:00:00.000Z"
+        },
+        "year": true
+      },
+      "plan": {
+        "year": "true",
+        "theme": "aurora, aurora-light",
+        "sections": null,
+        "calendar": null,
+        "stars": null,
+        "themes": [
+          "aurora",
+          "aurora-light"
+        ],
+        "embed": {
+          "picture": true,
+          "dark": "aurora",
+          "light": "aurora-light"
+        },
+        "season": null,
+        "seasonPaired": false,
+        "refresh": {
+          "cron": "30 22 * * 0",
+          "comment": "every Monday",
+          "cadence": "weekly",
+          "zone": "Asia/Tokyo",
+          "promptZone": null
+        }
+      },
+      "sha256": {
+        "prompt": "69225f6de00f20d47f04a1144a779cd066d838f22c537bee5eb7ad78ab9dbecb",
+        "workflow": "cf25c21ede9d335ca17526418b279378120fc46e171ee52a5536cb1fb2ec3dbd",
+        "embed": "ed0a970f6da5dcbbf7267aa49b9b2ba0230ec584bbedd8b47d160b6459d72819"
+      }
+    }
+  ]
+}

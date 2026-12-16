@@ -114,16 +114,17 @@ test("the editor's choices are radio groups, each with one choice made", async (
   assert.deepEqual(values("editor-calendar"), ["chart", "grid"]);
   assert.deepEqual(values("editor-stars"), ["steps", "smooth", "bars"]);
   assert.deepEqual(values("editor-often"), ["day", "week"]);
+  assert.deepEqual(values("editor-year"), ["off", "with", "alone"]);
   assert.deepEqual(values("preview-card"), ["profile", "repo", "year"]);
   assert.deepEqual(values("preview-side"), ["dark", "light"]);
-  for (const [name, choice] of [["editor-mode", "follow"], ["editor-dark", "midnight"], ["editor-light", "own"], ["editor-look", "midnight"], ["editor-calendar", "chart"], ["editor-stars", "steps"], ["editor-often", "day"], ["preview-card", "profile"], ["preview-side", "dark"]]) {
+  for (const [name, choice] of [["editor-mode", "follow"], ["editor-dark", "midnight"], ["editor-light", "own"], ["editor-look", "midnight"], ["editor-calendar", "chart"], ["editor-stars", "steps"], ["editor-often", "day"], ["editor-year", "off"], ["preview-card", "profile"], ["preview-side", "dark"]]) {
     assert.deepEqual(checked(name), [choice], `${name} starts on ${choice}`);
   }
   assert.match(index, /<fieldset data-editor-when="one" hidden>/, "the one-look group waits for its mode");
 });
 
-test("the year in review is one checkbox, off, and its card in the preview waits for it", () => {
-  assert.deepEqual([...index.matchAll(/<input type="checkbox" name="editor-year"[^>]*>/g)].map((m) => m[0]), ['<input type="checkbox" name="editor-year" value="true" />']);
+test("the year in review is off, with the profile card or on its own, and its card in the preview waits for it", () => {
+  assert.doesNotMatch(index, /type="checkbox" name="editor-year"/, "one choice of three, not a checkbox");
   assert.match(index, /<label data-preview-year hidden><input type="radio" name="preview-card" value="year" \/>/);
   // A segmented label is inline-flex, which outranks the browser's own [hidden].
   assert.match(index, /\.segmented label\[hidden\] \{\s*display: none;/);
