@@ -585,10 +585,11 @@ function wire(doc) {
       sections: p.sections,
       file: previewFile(p, card, sideOf),
     };
-    // A choice that changes the card brings the Card tab back over the
-    // workflow or the embed, where the change would not show; one that only
-    // changes the code (the refresh) leaves the tab as it is. Focus stays.
-    const key = JSON.stringify(shown);
+    // A choice that changes the card, or the cards on offer, brings the
+    // Card tab back over the workflow or the embed, where the change would
+    // not show; one that only changes the code (the refresh) leaves the tab
+    // as it is. Focus stays.
+    const key = JSON.stringify({ shown, offered });
     if (changed && key !== shownKey) pick("view-pane", "card");
     shownKey = key;
     preview(shown, changed);
