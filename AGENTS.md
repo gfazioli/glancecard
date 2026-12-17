@@ -94,8 +94,8 @@ began here; FinderGit does not have it.
 
 The light sides (`<look>-light`) are glancecard's own, not FinderGit's: the
 dark nine stay in step with the app, the seven light sides do not exist
-there. `lightSide` derives them by rule (its comment in `src/theme.js` says
-how), and `LIGHT_SIDES` holds what is chosen by hand: the paper, and for
+there. `lightSide` derives them by rule (the comment under *The light sides* in
+`src/theme.js` and `deepen`'s say how), and `LIGHT_SIDES` holds what is chosen by hand: the paper, and for
 Halloween its header and GitHub's light Halloween calendar. Decorations a
 dark look draws in white get an ink in `decor.js`; the dark looks' defaults
 keep their golden files byte for byte. A test holds every light side to its
@@ -167,7 +167,8 @@ workflow token a ref whose move changes `.github/workflows/`), move it by
 hand: `git tag -f v1 v1.x.y^{} && git push -f origin v1`. To roll back a
 broken release, first mark it a prerelease (`gh release edit v1.x.y
 --prerelease`), so no later run picks it again, then move `v1` by hand to the
-previous release's commit, and fix forward. Each release is also published
+previous release's commit, and fix forward. `package.json` `version` and
+`CHANGELOG.md` change in the release PR. Each release is also published
 to npm from the tagged commit (`npm publish`, by hand, from a clean
 checkout of the tag: `npm pack --dry-run` lists what goes), so
 `npx glancecard` and the library follow the Action.
